@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "company": "Your Company Name",
+  "owner": "Max Mustermann",
+  "street": "Musterstraße 1",
+  "city": "12345 Musterstadt",
+  "email": "contact@example.com",
+  "website": "https://example.com",
+  "legalForm": "Einzelunternehmen",
+  "locationNote": "",
+  "logo": "hawks_of_havoc_logo.png",
+  "privacyUpdatedAt": "Dezember 2026"
+}

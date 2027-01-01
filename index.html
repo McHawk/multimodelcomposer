@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#030712">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <!-- Aggressive cache busting for v5.1.9+ -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>MultiModel Composer Web</title>
+    <link rel="stylesheet" href="styles.css?v=1.0.0">
+    <link rel="stylesheet" href="themes-v2.css?v=1.0.0">
+</head>
+<body data-theme="modern">
+    <div class="container">
+        <!-- Header - Collapsible -->
+        <div class="header" id="header" onclick="toggleHeader()">
+            <div class="subtitle">Lädt Version...</div><!-- Wird via JS gesetzt -->
+            <div class="balance-row">
+                <span id="tokenDisplay">0 T</span>
+                <span class="balance" id="balanceDisplay" style="margin-left: 12px;">---P</span>
+                <select id="languageSelect" onchange="setLanguage(this.value)" onclick="event.stopPropagation()" style="margin-left: auto; padding: 2px 4px; background: rgba(129,140,248,0.2); border: 1px solid rgba(129,140,248,0.4); border-radius: 4px; color: #e4e4e7; font-size: 10px; cursor: pointer; width: auto; min-width: 0; flex-shrink: 0;">
+                    <option value="de">🇩🇪 DE</option>
+                    <option value="en">🇬🇧 EN</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Conversation Management -->
+        <div class="conversation-row">
+            <select class="conversation-select" id="conversationSelect" onchange="onConversationChange(this.value)">
+                <option value="">Konversation wählen...</option>
+            </select>
+            <button class="conversation-btn" onclick="createNewConversationUI()">➕ Neu</button>
+            <button class="conversation-btn" onclick="renameConversationUI()">✏️ Umbenennen</button>
+            <button class="conversation-btn" onclick="deleteConversationUI()">🗑️ Löschen</button>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-container" id="chatArea">
+            <div class="message system">
+                <div class="message-header">⚙ System</div>
+                <div class="message-content">Willkommen beim MultiModel Composer! Wähle ein Modell und stelle deine Frage.</div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loadingIndicator">⏳ Antwort wird generiert...</div>
+
+        <!-- Controls Section - Collapsible (Classic Theme) -->
+        <div class="controls-section">
+            <div class="controls-header" onclick="toggleControls()">
+                <span>⚙️ Einstellungen</span>
+                <span id="controlsIcon">▼</span>
+            </div>
+            <div class="controls-body" id="controlsBody">
+                <!-- Toggle Buttons (5 in one row) -->
+                <div class="toggle-row">
+                    <button class="toggle-btn" id="btnOriginal" onclick="toggleSetting('include_original')" title="Original-Frage mitschicken">🎯 Orig</button>
+                    <button class="toggle-btn" id="btnThinking" onclick="toggleSetting('thinking_enabled')" title="Thinking aktivieren">💭 Think</button>
+                    <button class="toggle-btn" id="btnWebSearch" onclick="toggleSetting('websearch_enabled')" title="Web-Suche">🌐 Web</button>
+                    <button class="toggle-btn" id="btnSummary" onclick="toggleSetting('summary_enabled')" title="Auto-Zusammenfassung">📝 Sum</button>
+                    <button class="toggle-btn" id="multiModeBtn" onclick="toggleMultiMode()" title="Multi-Modell-Modus">🔀 Multi</button>
+                </div>
+
+                <!-- Category & Size Filter -->
+                <div class="select-row">
+                    <div class="select-group">
+                        <label class="select-label">Provider:</label>
+                        <select id="providerFilter" onchange="updateModelList()">
+                            <option value="all">Alle</option>
+                            <option value="poe">Poe</option>
+                            <option value="openrouter">OpenRouter</option>
+                            <option value="google">Google</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label class="select-label">Kategorie:</label>
+                        <select id="categorySelect" onchange="updateModelList()">
+                            <option value="recherche">Recherche</option>
+                            <option value="coding">Code</option>
+                            <option value="reasoning">Reason</option>
+                            <option value="image">Image</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="size-filter-btn" id="sizeFilterBtn" onclick="selectSizeFilter()" title="Größenfilter">Alle</button>
+                    </div>
+                </div>
+
+                <!-- Master Model (only visible in multi-mode) -->
+                <div class="master-model-select hidden" id="masterModelContainer">
+                    <label class="select-label">🎯 Master-Modell (für Synthese):</label>
+                    <select id="masterModelSelect"></select>
+                </div>
+
+                <!-- Model Selection (Dropdown for single mode) -->
+                <div class="select-group" id="modelSelectBtn">
+                    <label class="select-label">Modell:</label>
+                    <select id="modelSelectDropdown"></select>
+                </div>
+
+                <!-- Model List (with checkboxes in multi-mode) - Collapsible -->
+                <div class="model-list-container hidden" id="modelListContainer">
+                    <div class="model-list-header" onclick="toggleModelListExpansion()">
+                        <span>🔀 Multi-Model Auswahl</span>
+                        <span id="modelListIcon">▼</span>
+                    </div>
+                    <div class="model-list-body collapsed" id="modelListBody">
+                        <div class="model-list" id="modelList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="attachment-preview" id="attachmentPreview"></div>
+            <div class="input-row">
+                <button class="input-btn secondary" onclick="selectImages()" title="Bild anhängen">📎</button>
+                <textarea class="input-field" id="messageInput" placeholder="Nachricht eingeben..."></textarea>
+                <button class="input-btn" onclick="sendMessage()" title="Senden">↑</button>
+            </div>
+            <!-- Toolbar: Model Pill + Quick Toggles -->
+            <div class="input-toolbar" id="inputToolbar">
+                <button class="model-pill" id="modelPill" onclick="toggleModelPicker(event)">
+                    <span id="modelPillIcon">🤖</span>
+                    <span id="modelPillText">Modell wählen</span>
+                    <span class="pill-chevron">▾</span>
+                </button>
+                <div class="toolbar-divider"></div>
+                <button class="toolbar-toggle" id="toolbarOrig" onclick="toggleSetting('include_original')" title="Original-Frage mitschicken">🎯</button>
+                <button class="toolbar-toggle" id="toolbarThink" onclick="toggleSetting('thinking_enabled')" title="Thinking aktivieren">💭</button>
+                <button class="toolbar-toggle" id="toolbarWeb" onclick="toggleSetting('websearch_enabled')" title="Web-Suche">🌐</button>
+                <button class="toolbar-toggle" id="toolbarSum" onclick="toggleSetting('summary_enabled')" title="Auto-Zusammenfassung">📝</button>
+                <button class="toolbar-toggle toolbar-reset" id="toolbarReset" onclick="resetQueryToggles(this)" title="Abfrage-Schalter auf Standard zurücksetzen">↺</button>
+            </div>
+        </div>
+
+        <!-- Model Picker Popup -->
+        <div class="model-picker-overlay" id="modelPickerOverlay" onclick="closeModelPicker()"></div>
+        <div class="model-picker" id="modelPicker">
+            <div class="picker-header">
+                <span class="picker-title">Modell auswählen</span>
+                <button class="picker-close" onclick="closeModelPicker()">✕</button>
+            </div>
+            <div class="picker-controls">
+                <button class="picker-multi-toggle" id="pickerMultiToggle" onclick="toggleMultiMode()">
+                    <span id="pickerMultiIcon">⬜</span> Multi-Modus
+                </button>
+                <div class="picker-filters">
+                    <select id="pickerCategory" onchange="onPickerCategoryChange(this.value)">
+                        <option value="recherche">Recherche</option>
+                        <option value="coding">Code</option>
+                        <option value="reasoning">Reason</option>
+                        <option value="image">Image</option>
+                    </select>
+                    <button class="picker-size-btn" id="pickerSizeBtn" onclick="selectSizeFilter()">Alle</button>
+                </div>
+            </div>
+            <div class="picker-master hidden" id="pickerMasterContainer">
+                <label>🎯 Master-Modell (Synthese):</label>
+                <select id="pickerMasterSelect" onchange="config.master_model = this.value; document.getElementById('masterModelSelect').value = this.value; saveConfig();"></select>
+            </div>
+            <div class="picker-body" id="pickerBody">
+                <!-- Models populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Bottom Actions - Collapsible -->
+        <div class="bottom-actions">
+            <div class="actions-header" onclick="toggleActions()">
+                <span>⚡ Aktionen</span>
+                <span id="actionsIcon">▲</span>
+            </div>
+            <div class="actions-body collapsed" id="actionsBody">
+                <button class="action-btn" onclick="checkModelAvailability()">🔍 Verfügbarkeit prüfen</button>
+                <button class="action-btn" onclick="showModelDiscovery()">🔎 Neue Modelle entdecken</button>
+                <button class="action-btn" onclick="window.showModelManagement()">🎛️ Modelle verwalten</button>
+                <button class="action-btn" onclick="showSettings()">⚙ Einstellungen & Balance</button>
+                <button class="action-btn" onclick="showLegend()">📊 Info & Legende</button>
+                <button class="action-btn" onclick="exportChat()">💾 Chat exportieren</button>
+                <button class="action-btn" onclick="clearChat()">🗑 Chat löschen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal" onclick="if(event.target === this && !this.hasAttribute('data-notification-active')) closeModal()">
+        <div class="modal-content">
+            <div class="modal-header" id="modalHeader">Info</div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Lightbox (mit Galerie-Navigation) -->
+    <div class="lightbox" id="lightbox" onclick="if(event.target === event.currentTarget) closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()" title="Schließen (ESC)">×</button>
+        <button class="lightbox-nav lightbox-prev hidden" id="lightboxPrev" onclick="event.stopPropagation(); navigateLightbox(-1)" title="Vorheriges Bild (←)">‹</button>
+        <div class="lightbox-stage" onclick="event.stopPropagation()">
+            <img id="lightboxImage" src="" alt="Lightbox">
+            <div class="lightbox-caption hidden" id="lightboxCaption"></div>
+            <div class="lightbox-counter hidden" id="lightboxCounter"></div>
+        </div>
+        <button class="lightbox-nav lightbox-next hidden" id="lightboxNext" onclick="event.stopPropagation(); navigateLightbox(1)" title="Nächstes Bild (→)">›</button>
+    </div>
+
+    <!-- Early DOM check for debugging -->
+    <script>
+        console.log('[EARLY-CHECK] DOM loaded, checking categorySelect...');
+        document.addEventListener('DOMContentLoaded', function() {
+            const categorySelect = document.getElementById('categorySelect');
+            console.log('[EARLY-CHECK] DOMContentLoaded fired');
+            console.log('[EARLY-CHECK] categorySelect element:', categorySelect ? 'EXISTS' : 'NULL');
+            console.log('[EARLY-CHECK] categorySelect parent:', categorySelect ? categorySelect.parentElement.className : 'N/A');
+            console.log('[EARLY-CHECK] controls-section exists:', document.querySelector('.controls-section') ? 'YES' : 'NO');
+        });
+    </script>
+
+    <script type="module" src="debug.js?v=1.0.0"></script>
+    <script type="module" src="i18n.js?v=1.0.0"></script>
+    <script type="module" src="chat.js?v=1.0.0"></script>
+    <script type="module" src="api.js?v=1.0.0"></script>
+    <script type="module" src="ui.js?v=1.0.0"></script>
+    <script type="module" src="providers.js?v=1.0.0"></script>
+    <script type="module" src="models-providers.js?v=1.0.0"></script>
+    <script type="module" src="modelManagement.js?v=1.0.0"></script>
+    <script type="module" src="modern-ui.js?v=1.0.0"></script>
+    <script type="module" src="showcase-legal-demo.js?v=1.0.0"></script>
+    <script type="module" src="main.js?v=1.0.0"></script>
+    <script src="model-editor-ui.js?v=1.0.0"></script><!-- v6.11.8: Removed auto-download on edit -->
+    <script src="app.js?v=1.0.0"></script>
+</body>
+</html>
