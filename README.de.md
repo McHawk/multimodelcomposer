@@ -5,7 +5,7 @@
 
 **MultiModel Composer Web** ist eine modulare, 100 % clientseitige Progressive Web App (PWA) zur parallelen Abfrage, Gegenüberstellung und Synthese mehrerer KI-Modelle über unterschiedliche API-Anbieter.
 
-* 🌐 **Live-Web-App:** [multimodelcomposer.web.app](https://multimodelcomposer.web.app)
+* 🌐 **Live-Web-App:** [multimodelcomposer.hawks-of-havoc.de](https://multimodelcomposer.hawks-of-havoc.de)
 * 🦅 **Entwickelt von:** [Hawks of Havoc – Software Development](https://www.hawks-of-havoc.de)
 * 📄 **Lizenz:** [Apache License 2.0](./LICENSE)
 
