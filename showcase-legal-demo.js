@@ -503,7 +503,7 @@ function injectBrandingBar(legalData) {
         ? `
         <a href="${website}" target="_blank" rel="noopener noreferrer" class="hoh-brand-link" title="${escapeStr(legalData.company || DEFAULT_BRAND.company)}">
             <span class="hoh-pulse-dot"></span>
-            <span>${(legalData.company || '').toLowerCase() === 'hawks of havoc' ? 'HAWKS<span style="color:#48CAE4;">OF</span>HAVOC' : escapeStr(legalData.company || 'MULTIMODELCOMPOSER')}</span>
+            <span>${(legalData.company || '').toLowerCase().includes('hawks of havoc') ? 'HAWKS<span style="color:#48CAE4;">OF</span>HAVOC' : escapeStr(legalData.brandShort || (legalData.company || '').split(',')[0].trim() || 'MULTIMODELCOMPOSER')}</span>
         </a>`
         : `
         <span class="hoh-brand-link" style="cursor:default;">
