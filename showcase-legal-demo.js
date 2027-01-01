@@ -65,7 +65,9 @@ function renderLegalModalContents(legalData) {
     const legalForm = escapeStr(legalData.legalForm || (isDe ? 'Einzelunternehmen' : 'Sole Proprietorship'));
     const locationNote = escapeStr(legalData.locationNote || '');
     const logo = escapeStr(legalData.logo || DEFAULT_BRAND.logo);
-    const updatedAt = escapeStr(legalData.privacyUpdatedAt || 'December 2026');
+    const updatedAt = escapeStr(legalData.privacyUpdatedAt || 'January 2027');
+    const hostingDe = escapeStr(legalData.hostingProviderDe || 'einen externen Hosting-Anbieter');
+    const hostingEn = escapeStr(legalData.hostingProviderEn || 'an external hosting provider');
 
     // 1. Impressum / Legal Notice
     const impTitle = document.getElementById('hohImpTitle');
@@ -143,7 +145,7 @@ function renderLegalModalContents(legalData) {
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">2. Bereitstellung der Webanwendung (Hosting)</div>
-                <div>Diese Anwendung wird über Firebase Hosting (Google Ireland Limited) bereitgestellt. Beim Aufruf werden technisch notwendige Verbindungsdaten (IP-Adresse, Zeitpunkt, Browsertyp, Betriebssystem) in Server-Logs zur sicheren Bereitstellung verarbeitet (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO).</div>
+                <div>Diese Anwendung wird über ${hostingDe} bereitgestellt. Beim Aufruf werden technisch notwendige Verbindungsdaten (IP-Adresse, Zeitpunkt, Browsertyp, Betriebssystem) in Server-Logs zur sicheren Bereitstellung verarbeitet (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO).</div>
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">3. Lokale Speicherung im Browser (localStorage)</div>
@@ -155,7 +157,7 @@ function renderLegalModalContents(legalData) {
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">5. Keine Analyse-, Tracking- oder Cookie-Dienste</div>
-                <div>Diese Anwendung verwendet kein Google Analytics, kein Firebase Analytics und keine Tracking- oder Werbe-Cookies. Ein Cookie-Banner ist daher gesetzlich nicht erforderlich.</div>
+                <div>Diese Anwendung verwendet kein Google Analytics, keine Web-Analyse-Dienste und keine Tracking- oder Werbe-Cookies. Ein Cookie-Banner ist daher gesetzlich nicht erforderlich.</div>
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">6. Ihre Rechte</div>
@@ -168,7 +170,7 @@ function renderLegalModalContents(legalData) {
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">2. Hosting &amp; Server Logs</div>
-                <div>This web application is hosted via Firebase Hosting (Google Ireland Limited). When accessing the app, technically required connection data (IP address, timestamp, browser type, operating system) is processed in server logs to ensure secure delivery (Legal basis: Art. 6 (1) lit. f GDPR).</div>
+                <div>This web application is hosted via ${hostingEn}. When accessing the app, technically required connection data (IP address, timestamp, browser type, operating system) is processed in server logs to ensure secure delivery (Legal basis: Art. 6 (1) lit. f GDPR).</div>
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">3. Local Browser Storage (localStorage)</div>
@@ -180,7 +182,7 @@ function renderLegalModalContents(legalData) {
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">5. No Analytics, Tracking, or Marketing Cookies</div>
-                <div>This application does not use Google Analytics, Firebase Analytics, or any tracking/advertising cookies. Therefore, no cookie consent banner is required.</div>
+                <div>This application does not use Google Analytics, any web analytics tools, or any tracking/advertising cookies. Therefore, no cookie consent banner is required.</div>
             </div>
             <div class="hoh-sec">
                 <div class="hoh-sec-title">6. Your Rights under GDPR</div>

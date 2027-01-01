@@ -9,5 +9,7 @@
   "legalForm": "Einzelunternehmen",
   "locationNote": "",
   "logo": "hawks_of_havoc_logo.png",
-  "privacyUpdatedAt": "Dezember 2026"
+  "privacyUpdatedAt": "Januar 2027",
+  "hostingProviderDe": "Ihren Hosting-Anbieter (z. B. Musterhoster GmbH, Deutschland)",
+  "hostingProviderEn": "Your Hosting Provider (e.g., Example Host Inc.)"
 }
