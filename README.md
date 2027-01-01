@@ -9,6 +9,8 @@
 * 🦅 **Built by:** [Hawks of Havoc – Software Development](https://www.hawks-of-havoc.de)
 * 📄 **License:** [Apache License 2.0](./LICENSE)
 
+![MultiModel Composer Preview](./preview.png)
+
 ---
 
 ## 🎯 Project Goals
