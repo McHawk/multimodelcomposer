@@ -3,9 +3,9 @@
 // Apache 2.0 License Modal & Interactive Bilingual API-Free Showcase Demo Mode
 
 const DEFAULT_BRAND = {
-    company: 'Hawks of Havoc',
-    website: 'https://www.hawks-of-havoc.de',
-    logo: 'hawks_of_havoc_logo.png'
+    company: '',
+    website: '',
+    logo: ''
 };
 
 let _cachedLegalData = null;
@@ -122,7 +122,7 @@ function renderLegalModalContents(legalData) {
             </div>
             <div>${owner}</div>
             <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 11px; color: #64748B;">
-                Legal Form: Sole Proprietorship (Einzelunternehmen) • Location: Kerken, Germany
+                Legal Form: ${legalForm}${locationNote ? ' • ' + locationNote : ''}
             </div>
         `;
     }
@@ -503,7 +503,7 @@ function injectBrandingBar(legalData) {
         ? `
         <a href="${website}" target="_blank" rel="noopener noreferrer" class="hoh-brand-link" title="${escapeStr(legalData.company || DEFAULT_BRAND.company)}">
             <span class="hoh-pulse-dot"></span>
-            <span>HAWKS<span style="color:#48CAE4;">OF</span>HAVOC</span>
+            <span>${(legalData.company || '').toLowerCase() === 'hawks of havoc' ? 'HAWKS<span style="color:#48CAE4;">OF</span>HAVOC' : escapeStr(legalData.company || 'MULTIMODELCOMPOSER')}</span>
         </a>`
         : `
         <span class="hoh-brand-link" style="cursor:default;">

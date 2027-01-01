@@ -1,11 +1,11 @@
-# MultiModel Composer Web (v1.0.0)
+# MultiModel Composer Web (v1.0.1)
 
 > 🌐 **Language:** English | [🇩🇪 Deutsche Version](./README.de.md)  
 > 📖 **Full Guide & Architecture:** [MANUAL.md](./MANUAL.md) | [🇩🇪 Handbuch](./MANUAL.de.md)
 
 **MultiModel Composer Web** is a modular, 100% client-side Progressive Web App (PWA) for querying, comparing, and synthesizing responses from multiple AI models in parallel across different API providers.
 
-* 🌐 **Live Web App:** [multimodelcomposer.hawks-of-havoc.de](https://multimodelcomposer.hawks-of-havoc.de)
+* 🌐 **Live Web App:** [multimodelcomposer.web.app](https://multimodelcomposer.web.app)
 * 🦅 **Built by:** [Hawks of Havoc – Software Development](https://www.hawks-of-havoc.de)
 * 📄 **License:** [Apache License 2.0](./LICENSE)
 
@@ -35,8 +35,8 @@
 Built on native ES6 modules with zero build step — any static web server works out of the box:
 
 ```bash
-git clone https://github.com/<your-username>/multimodelcomposer.git
-cd multimodelcomposer
+git clone https://github.com/<your-username>/multimodel-composer.git
+cd multimodel-composer
 python3 -m http.server 8080
 ```
 

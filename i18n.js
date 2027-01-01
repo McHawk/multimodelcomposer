@@ -41,6 +41,9 @@ const translations = {
 
         // System Messages
         'system.welcome': 'Willkommen beim MultiModel Composer v{version}! Wähle ein Modell und stelle deine Frage.',
+        'system.noApiKeyHint': 'Noch kein API-Key hinterlegt? Richte jetzt deinen eigenen oder kostenlosen Key (OpenRouter / Google AI / Poe) ein oder starte direkt die Live-Demo:',
+        'system.setupApiKeyBtn': '🔑 API-Key einrichten',
+        'system.tryDemoBtn': '🚀 Live-Demo testen',
         'system.thinking': '💭 Denke nach...',
         'system.generating': '⏳ Antwort wird generiert...',
         'system.searching': '🔍 Suche im Web...',
@@ -236,6 +239,9 @@ const translations = {
         'discovery.filterCheap': 'Nur günstig (<20P)',
         'discovery.buttonSearch': '🔍 Modelle durchsuchen',
         'discovery.searching': '🔄 Durchsuche verfügbare Modelle...',
+        'discovery.descriptionMulti': 'Durchsucht verfügbare Modelle von Poe, OpenRouter und Google AI Studio und fügt sie direkt zu deinen Listen hinzu.',
+        'discovery.filterFreeOnly': 'Nur kostenlos (:free)',
+        'discovery.searchPlaceholder': '🔎 Ergebnisse filtern (Name, ID, Beschreibung)...',
 
         // Custom Model Editor
         'customModel.title': 'Custom Model bearbeiten',
@@ -328,7 +334,8 @@ const translations = {
         'mgmt.poeDesc': 'Änderungen werden in localStorage gespeichert. Exportiere models.json für Server-Upload oder Backup.',
         'mgmt.exportJson': '📥 models.json exportieren',
         'mgmt.customHeading': '✏️ Custom Models verwalten',
-        'mgmt.customDesc': 'Eigene Modelle von Poe, die du über "Neue Modelle entdecken" hinzugefügt hast.',
+        'mgmt.customDesc': 'Eigene Modelle (Poe, OpenRouter & Google AI), die du über Discovery oder manuell hinzugefügt hast.',
+        'mgmt.addManualBtn': '➕ Modell manuell hinzufügen',
         'mgmt.sumHeading': '📝 Summarizer-Modelle',
         'mgmt.sumDesc': 'Diese Modelle werden für Rolling-Zusammenfassungen und Master-Synthesen verwendet.',
         'mgmt.webHeading': '🌐 Web-Suche-Modelle',
@@ -363,6 +370,9 @@ const translations = {
 
         // System Messages
         'system.welcome': 'Welcome to MultiModel Composer v{version}! Select a model and ask your question.',
+        'system.noApiKeyHint': 'No API key configured yet? Set up your own or free-tier key (OpenRouter / Google AI / Poe) now, or try the interactive live demo:',
+        'system.setupApiKeyBtn': '🔑 Set up API Key',
+        'system.tryDemoBtn': '🚀 Try Live Demo',
         'system.thinking': '💭 Thinking...',
         'system.generating': '⏳ Generating response...',
         'system.searching': '🔍 Searching the web...',
@@ -558,6 +568,9 @@ const translations = {
         'discovery.filterCheap': 'Only cheap (<20P)',
         'discovery.buttonSearch': '🔍 Search models',
         'discovery.searching': '🔄 Searching available models...',
+        'discovery.descriptionMulti': 'Searches available models from Poe, OpenRouter, and Google AI Studio and adds them directly to your lists.',
+        'discovery.filterFreeOnly': 'Free only (:free)',
+        'discovery.searchPlaceholder': '🔎 Filter results (name, ID, description)...',
 
         // Custom Model Editor
         'customModel.title': 'Edit Custom Model',
@@ -650,7 +663,8 @@ const translations = {
         'mgmt.poeDesc': 'Changes are stored locally in localStorage. Export models.json for backup or server deployment.',
         'mgmt.exportJson': '📥 Export models.json',
         'mgmt.customHeading': '✏️ Manage Custom Models',
-        'mgmt.customDesc': 'Custom Poe models added via "Discover new models".',
+        'mgmt.customDesc': 'Custom models (Poe, OpenRouter & Google AI) added via Discovery or manually.',
+        'mgmt.addManualBtn': '➕ Add Model Manually',
         'mgmt.sumHeading': '📝 Summarizer Models',
         'mgmt.sumDesc': 'Used for rolling context compression and multi-model master synthesis.',
         'mgmt.webHeading': '🌐 Web Search Models',
@@ -821,7 +835,11 @@ export function updateUILanguage() {
             // Only update if it's the welcome message (contains "Willkommen" or "Welcome")
             const text = systemMsg.textContent;
             if (text.includes('Willkommen') || text.includes('Welcome') || text.includes('MultiModel Composer')) {
-                systemMsg.textContent = t('system.welcome', { version: window.VERSION });
+                if (typeof window.buildWelcomeMessageHtml === 'function') {
+                    systemMsg.innerHTML = window.buildWelcomeMessageHtml();
+                } else {
+                    systemMsg.textContent = t('system.welcome', { version: window.VERSION });
+                }
             }
         }
     }

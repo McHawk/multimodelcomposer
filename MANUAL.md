@@ -1,4 +1,4 @@
-# MultiModel Composer Web – User Manual & Architecture (v1.0.0)
+# MultiModel Composer Web – User Manual & Architecture (v1.0.1)
 
 > 🌐 **Language:** English | [🇩🇪 Deutsches Handbuch](./MANUAL.de.md) | [← Back to README](./README.md)
 
@@ -57,7 +57,7 @@ To balance **context fidelity**, **low API costs**, and **fast Time-to-First-Tok
 ```text
 ├── index.html                 # Entry point, PWA tags & gallery lightbox
 ├── main.js                    # Module orchestration & initialization
-├── core.js                    # Version (1.0.0), config & state management
+├── core.js                    # Version (1.0.1), config & state management
 ├── app.js                     # Chat UI, live streaming, rolling context & gallery
 ├── api.js                     # API helpers, balance lookup, web search & URL analysis
 ├── providers.js               # Multi-provider dispatcher & SSE streaming engine

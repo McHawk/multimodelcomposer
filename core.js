@@ -40,7 +40,7 @@
 // CONSTANTS
 // ============================================================
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 export const POE_API_URL = 'https://api.poe.com';
 export const NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 export const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';

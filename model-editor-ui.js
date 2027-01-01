@@ -167,12 +167,18 @@ function showPoeModelsTab() {
 
 function showCustomModelsTab() {
     const content = document.getElementById('modelTabContent');
+    const isDe = (typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : localStorage.getItem('composer_language')) === 'de';
 
-    // Info box
+    // Info box with "+ Add Model Manually" button
     let html = `
         <div style="background: rgba(129,140,248,0.1); padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-            <p style="color: #818cf8; font-weight: 600; margin-bottom: 8px;">${window.t ? window.t('mgmt.customHeading') : '✏️ Manage Custom Models'}</p>
-            <p style="font-size: 11px; line-height: 1.5; color: #a1a1aa;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                <p style="color: #818cf8; font-weight: 600; margin: 0;">${window.t ? window.t('mgmt.customHeading') : '✏️ Manage Custom Models'}</p>
+                <button onclick="window.showAddCustomModelForm()" style="padding: 6px 12px; background: rgba(16,185,129,0.22); border: 1px solid rgba(16,185,129,0.45); border-radius: 5px; color: #34d399; cursor: pointer; font-size: 11px; font-weight: 600; white-space: nowrap;">
+                    ${window.t && window.t('mgmt.addManualBtn') !== 'mgmt.addManualBtn' ? window.t('mgmt.addManualBtn') : (isDe ? '➕ Modell manuell hinzufügen' : '➕ Add Model Manually')}
+                </button>
+            </div>
+            <p style="font-size: 11px; line-height: 1.5; color: #a1a1aa; margin: 0;">
                 ${window.t ? window.t('mgmt.customDesc') : ''}
             </p>
         </div>
@@ -180,7 +186,9 @@ function showCustomModelsTab() {
 
     // Get custom models from config
     if (!config.custom_models || Object.keys(config.custom_models).every(cat => !config.custom_models[cat] || config.custom_models[cat].length === 0)) {
-        html += `<div style="color: #71717a; font-size: 12px; text-align: center; padding: 20px;">Keine Custom Models vorhanden.<br><br>Nutze "Neue Modelle entdecken" um welche hinzuzufügen.</div>`;
+        html += `<div style="color: #71717a; font-size: 12px; text-align: center; padding: 20px;">${isDe
+            ? 'Keine Custom Models vorhanden.<br><br>Nutze „Modell-Discovery“ oder „➕ Modell manuell hinzufügen“.'
+            : 'No custom models yet.<br><br>Use "Model Discovery" or "➕ Add Model Manually".'}</div>`;
     } else {
         const categories = {
             'recherche': '🔍 Recherche',
@@ -191,6 +199,12 @@ function showCustomModelsTab() {
             'websearch': '🌐 Web Search'
         };
 
+        const providerBadges = {
+            poe: '<span style="background: rgba(129,140,248,0.18); color: #a5b4fc; padding: 1px 5px; border-radius: 3px; font-size: 9px; margin-left: 6px;">🟣 Poe</span>',
+            openrouter: '<span style="background: rgba(16,185,129,0.18); color: #6ee7b7; padding: 1px 5px; border-radius: 3px; font-size: 9px; margin-left: 6px;">🌐 OpenRouter</span>',
+            google: '<span style="background: rgba(59,130,246,0.18); color: #93c5fd; padding: 1px 5px; border-radius: 3px; font-size: 9px; margin-left: 6px;">🔵 Google</span>'
+        };
+
         for (const [key, name] of Object.entries(categories)) {
             const models = config.custom_models[key] || [];
             if (models.length > 0) {
@@ -199,13 +213,17 @@ function showCustomModelsTab() {
 
                 models.forEach(model => {
                     const tierBadge = { 'S': '🏆', 'A': '⭐', 'B': '💚', 'C': '🔹' }[model.tier] || '';
+                    const prov = model.provider || 'poe';
+                    const provBadge = providerBadges[prov] || '';
+                    const safeIdAttr = String(model.id).replace(/'/g, "\\'");
+                    const costLabel = prov === 'poe' ? ` | ${model.cost || 0}P` : '';
                     html += `
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-bottom: 4px;">
-                            <div style="flex: 1;">
-                                <div style="font-size: 12px; color: #e4e4e7;">${tierBadge} ${model.name || model.id}</div>
-                                <div style="font-size: 10px; color: #71717a;">Tier ${model.tier} | ${model.cost}P</div>
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="font-size: 12px; color: #e4e4e7;">${tierBadge} ${model.name || model.id}${provBadge}</div>
+                                <div style="font-size: 10px; color: #71717a;">Tier ${model.tier}${costLabel} · ${model.id}</div>
                             </div>
-                            <button onclick="editCustomModelStandalone('${model.id}', '${key}')" style="padding: 6px 12px; background: rgba(129,140,248,0.2); border: 1px solid rgba(129,140,248,0.3); border-radius: 4px; color: #818cf8; cursor: pointer; font-size: 11px;">
+                            <button onclick="editCustomModelStandalone('${safeIdAttr}', '${key}')" style="padding: 6px 12px; background: rgba(129,140,248,0.2); border: 1px solid rgba(129,140,248,0.3); border-radius: 4px; color: #818cf8; cursor: pointer; font-size: 11px;">
                                 ${window.t ? window.t('mgmt.edit') : 'Edit'}
                             </button>
                         </div>
@@ -218,6 +236,150 @@ function showCustomModelsTab() {
 
     content.innerHTML = html;
 }
+
+window.updateManualModelPlaceholder = function() {
+    const prov = document.getElementById('newCustomProvider')?.value || 'openrouter';
+    const idInput = document.getElementById('newCustomModelId');
+    const costWrap = document.getElementById('newCustomCostWrap');
+    if (idInput) {
+        if (prov === 'openrouter') idInput.placeholder = 'z. B. openai/gpt-5.4 oder anthropic/claude-opus-4.7';
+        else if (prov === 'google') idInput.placeholder = 'z. B. gemini-2.5-pro oder gemini-3-flash-preview';
+        else idInput.placeholder = 'z. B. Claude-Opus-4.7 oder GPT-5.4';
+    }
+    if (costWrap) {
+        costWrap.style.display = prov === 'poe' ? 'block' : 'none';
+    }
+};
+
+window.showAddCustomModelForm = function() {
+    const isDe = (typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : localStorage.getItem('composer_language')) === 'de';
+    const modalBody = document.getElementById('modalBody');
+    modalBody.innerHTML = `
+        <div style="margin-bottom: 16px;">
+            <h3 style="color: #34d399; margin-bottom: 14px;">${isDe ? '➕ Modell manuell hinzufügen' : '➕ Add Custom Model'}</h3>
+
+            <div style="margin-bottom: 12px;">
+                <label for="newCustomProvider" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 12px;">Provider</label>
+                <select id="newCustomProvider" onchange="window.updateManualModelPlaceholder()" style="width: 100%; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(129,140,248,0.35); border-radius: 4px; color: #e4e4e7; cursor: pointer;">
+                    <option value="openrouter">🌐 OpenRouter (Free &amp; Paid)</option>
+                    <option value="google">🔵 Google AI Studio</option>
+                    <option value="poe">🟣 Poe.com</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label for="newCustomModelId" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 12px;">${isDe ? 'Modell-ID (exakt wie beim Provider)' : 'Model ID (exact provider ID)'} *</label>
+                <input type="text" id="newCustomModelId" placeholder="z. B. openai/gpt-5.4 oder anthropic/claude-opus-4.7" style="width: 100%; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(129,140,248,0.35); border-radius: 4px; color: #e4e4e7;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label for="newCustomModelName" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 12px;">${isDe ? 'Anzeigename (optional)' : 'Display Name (optional)'}</label>
+                <input type="text" id="newCustomModelName" placeholder="${isDe ? 'Leer lassen = Modell-ID' : 'Leave empty to use Model ID'}" style="width: 100%; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(129,140,248,0.35); border-radius: 4px; color: #e4e4e7;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                <div>
+                    <label for="newCustomCategory" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 12px;">${isDe ? 'Kategorie' : 'Category'}</label>
+                    <select id="newCustomCategory" style="width: 100%; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(129,140,248,0.35); border-radius: 4px; color: #e4e4e7; cursor: pointer;">
+                        <option value="recherche">🔍 Recherche</option>
+                        <option value="coding">💻 Coding</option>
+                        <option value="reasoning">🧠 Reasoning</option>
+                        <option value="image">🎨 Image</option>
+                        <option value="summarizer">📝 Summarizer</option>
+                        <option value="websearch">🌐 Web Search</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="newCustomTier" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 12px;">Tier</label>
+                    <select id="newCustomTier" style="width: 100%; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(129,140,248,0.35); border-radius: 4px; color: #e4e4e7; cursor: pointer;">
+                        <option value="S">🏆 Tier S</option>
+                        <option value="A" selected>⭐ Tier A</option>
+                        <option value="B">💚 Tier B</option>
+                        <option value="C">🔹 Tier C</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="newCustomCostWrap" style="display: none; margin-bottom: 12px;">
+                <label for="newCustomCost" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 12px;">${isDe ? 'Kosten (Poe Points)' : 'Cost (Poe Points)'}</label>
+                <input type="number" id="newCustomCost" value="0" min="0" step="1" style="width: 100%; padding: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(129,140,248,0.35); border-radius: 4px; color: #e4e4e7;">
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 12px;">${isDe ? 'Fähigkeiten' : 'Capabilities'}</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #d4d4d8;">
+                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="newCustomThinking"> 🧠 Thinking</label>
+                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="newCustomWeb"> 🌐 Web Search</label>
+                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="newCustomVision" checked> 👁 Vision</label>
+                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" id="newCustomDocs"> 📄 Docs</label>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button onclick="window.saveNewCustomModel()" style="flex: 1; padding: 10px; background: #10b981; border: none; border-radius: 6px; color: white; font-weight: 600; cursor: pointer;">
+                    ${isDe ? '💾 Hinzufügen' : '💾 Add Model'}
+                </button>
+                <button onclick="window.showModelManagement(); switchModelTab('custom');" style="padding: 10px 18px; background: rgba(255,255,255,0.1); border: none; border-radius: 6px; color: #e4e4e7; cursor: pointer;">
+                    ${isDe ? 'Abbrechen' : 'Cancel'}
+                </button>
+            </div>
+        </div>
+    `;
+    window.updateManualModelPlaceholder();
+};
+
+window.saveNewCustomModel = function() {
+    const isDe = (typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : localStorage.getItem('composer_language')) === 'de';
+    const provider = document.getElementById('newCustomProvider')?.value || 'openrouter';
+    const id = (document.getElementById('newCustomModelId')?.value || '').trim();
+    const name = (document.getElementById('newCustomModelName')?.value || '').trim() || id;
+    const category = document.getElementById('newCustomCategory')?.value || 'recherche';
+    const tier = document.getElementById('newCustomTier')?.value || 'A';
+    const cost = provider === 'poe' ? (parseInt(document.getElementById('newCustomCost')?.value || '0', 10) || 0) : 0;
+
+    if (!id) {
+        showNotification(isDe ? 'Bitte eine Modell-ID eingeben.' : 'Please enter a model ID.', 'warning');
+        return;
+    }
+
+    if (!config.custom_models) {
+        config.custom_models = { recherche: [], coding: [], reasoning: [], image: [], summarizer: [], websearch: [] };
+    }
+    if (!Array.isArray(config.custom_models[category])) {
+        config.custom_models[category] = [];
+    }
+
+    if (config.custom_models[category].some(m => m.id === id)) {
+        showNotification(isDe ? `⚠️ ${id} ist in dieser Kategorie bereits vorhanden.` : `⚠️ ${id} already exists in this category.`, 'warning');
+        return;
+    }
+
+    config.custom_models[category].push({
+        id,
+        name,
+        provider,
+        tier,
+        cost,
+        size_class: 'n/a',
+        custom: true,
+        supports_thinking: Boolean(document.getElementById('newCustomThinking')?.checked),
+        supports_websearch: Boolean(document.getElementById('newCustomWeb')?.checked),
+        supports_vision: Boolean(document.getElementById('newCustomVision')?.checked),
+        supports_documents: Boolean(document.getElementById('newCustomDocs')?.checked)
+    });
+
+    if (typeof window.saveConfig === 'function') window.saveConfig();
+    if (typeof window.updateModelList === 'function') window.updateModelList();
+
+    showNotification(
+        isDe ? `✓ ${name} wurde hinzugefügt!` : `✓ ${name} has been added!`,
+        'success',
+        () => {
+            window.showModelManagement();
+            switchModelTab('custom');
+        }
+    );
+};
 
 // ============================================================
 // POE MODEL EDITING

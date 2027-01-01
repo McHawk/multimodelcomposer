@@ -374,6 +374,7 @@ export function saveSettings() {
     applyFontSize(config.font_size);
     if (window.saveConfig) window.saveConfig();
     if (window.updateBalance) window.updateBalance();
+    refreshWelcomeMessage();
 
     // v4.65: Show success notification then close modal
     showNotification(window.t('alert.settingsSaved'), 'success', () => closeModal());
@@ -459,6 +460,54 @@ export function updateConversationList() {
     });
 }
 
+function hasAnyConfiguredApiKey() {
+    const cfg = window.config || {};
+    return Boolean(
+        (cfg.poe_api_key && cfg.poe_api_key.trim()) ||
+        (cfg.openrouter_api_key && cfg.openrouter_api_key.trim()) ||
+        (cfg.google_api_key && cfg.google_api_key.trim())
+    );
+}
+
+export function buildWelcomeMessageHtml() {
+    const tr = typeof window.t === 'function' ? window.t : (k) => k;
+    const baseText = tr('system.welcome', { version: VERSION });
+
+    if (hasAnyConfiguredApiKey()) {
+        return baseText;
+    }
+
+    const hint = tr('system.noApiKeyHint');
+    const apiBtn = tr('system.setupApiKeyBtn');
+    const demoBtn = tr('system.tryDemoBtn');
+
+    return `
+        <div>${baseText}</div>
+        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(129,140,248,0.22); font-size: 12px; color: #cbd5e1;">
+            <div style="margin-bottom: 8px; line-height: 1.45;">${hint}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button type="button" onclick="window.showSettings()" style="padding: 6px 12px; background: linear-gradient(135deg, rgba(129,140,248,0.28), rgba(192,132,252,0.28)); border: 1px solid rgba(129,140,248,0.55); border-radius: 6px; color: #e0e7ff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                    ${apiBtn}
+                </button>
+                <button type="button" onclick="window.runShowcaseDemo && window.runShowcaseDemo()" style="padding: 6px 12px; background: rgba(72,202,228,0.14); border: 1px solid rgba(72,202,228,0.45); border-radius: 6px; color: #7dd3fc; font-size: 12px; font-weight: 600; cursor: pointer;">
+                    ${demoBtn}
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+export function refreshWelcomeMessage() {
+    const chatArea = document.getElementById('chatArea');
+    if (!chatArea) return;
+    const systemMsg = chatArea.querySelector('.message.system .message-content');
+    if (!systemMsg) return;
+    const text = systemMsg.textContent || '';
+    if (text.includes('Willkommen') || text.includes('Welcome') || text.includes('MultiModel Composer')) {
+        systemMsg.innerHTML = buildWelcomeMessageHtml();
+    }
+}
+
 export function renderCurrentConversation() {
     const chatArea = document.getElementById('chatArea');
 
@@ -467,7 +516,7 @@ export function renderCurrentConversation() {
         return;
     }
 
-    chatArea.innerHTML = `<div class="message system"><div class="message-header">⚙ System</div><div class="message-content">${window.t('system.welcome', { version: VERSION })}</div></div>`;
+    chatArea.innerHTML = `<div class="message system"><div class="message-header">⚙ System</div><div class="message-content">${buildWelcomeMessageHtml()}</div></div>`;
 
     const conv = window.getCurrentConversation ? window.getCurrentConversation() : null;
     if (!conv || conv.messages.length === 0) return;
@@ -693,6 +742,8 @@ if (typeof window !== 'undefined') {
     window.toggleHeader = toggleHeader;
     window.applyFontSize = applyFontSize;
     window.updateConversationList = updateConversationList;
+    window.buildWelcomeMessageHtml = buildWelcomeMessageHtml;
+    window.refreshWelcomeMessage = refreshWelcomeMessage;
     window.renderCurrentConversation = renderCurrentConversation;
     window.onConversationChange = onConversationChange;
     window.createNewConversationUI = createNewConversationUI;

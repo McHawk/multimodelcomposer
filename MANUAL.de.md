@@ -1,4 +1,4 @@
-# MultiModel Composer Web – Handbuch & Architektur (v1.0.0)
+# MultiModel Composer Web – Handbuch & Architektur (v1.0.1)
 
 > 🌐 **Sprache:** [🇬🇧 English Manual](./MANUAL.md) | Deutsch | [← Zurück zur README](./README.de.md)
 
@@ -57,7 +57,7 @@ Für die optimale Balance aus **Kontexttreue**, **niedrigen API-Kosten** und **g
 ```text
 ├── index.html                 # Einstiegspunkt, PWA-Tags & Lightbox-Galerie
 ├── main.js                    # Modul-Orchestrierung & Initialisierung
-├── core.js                    # Version (1.0.0), Konfiguration & State-Management
+├── core.js                    # Version (1.0.1), Konfiguration & State-Management
 ├── app.js                     # Chat-UI, Streaming-Renderer, Rolling-Context & Galerie
 ├── api.js                     # API-Helfer, Balance-Abfrage, Web-Suche & URL-Analyse
 ├── providers.js               # Multi-Provider-Dispatcher & SSE-Streaming-Engine

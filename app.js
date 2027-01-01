@@ -37,7 +37,7 @@
 // v6.0.0: Legacy-Free - removed 23 duplicate functions (now only in modules: chat.js, api.js, ui.js, modelManagement.js)
 // v6.0.1: Renamed legacy.js → app.js (better reflects its purpose as main application module)
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const POE_API_URL = 'https://api.poe.com';
 const MAX_CONTEXT_CHARS = 100000; // ~25,000 tokens default (KV-cache friendly)
 const ROLLING_KEEP_RECENT_MESSAGES = 4; // Keep last 2 user/bot turns verbatim during rolling summarization
@@ -703,12 +703,17 @@ function getAllModelsForCategory(category) {
         providerModels = allProviderModels.filter(m => m.category === category);
     }
 
-    // Merge all lists (only include Poe models if filter is 'poe' or 'all')
+    // Filter custom models by providerFilter (legacy custom models default to 'poe')
+    const filteredCustomModels = providerFilter === 'all'
+        ? customModels
+        : customModels.filter(m => (m.provider || 'poe') === providerFilter);
+
+    // Merge all lists (only include Poe catalog models if filter is 'poe' or 'all')
     let allModels = [];
     if (providerFilter === 'poe' || providerFilter === 'all') {
-        allModels = [...hardcodedModels, ...customModels];
+        allModels = [...hardcodedModels];
     }
-    allModels = [...allModels, ...providerModels];
+    allModels = [...allModels, ...filteredCustomModels, ...providerModels];
 
     if (config.size_filter === 'alle') return allModels;
 
@@ -3518,7 +3523,7 @@ function editCustomModel(modelId, category) {
                 <input type="text" value="${model.id}" disabled style="width: 100%; padding: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(129,140,248,0.3); border-radius: 4px; color: #a1a1aa; cursor: not-allowed;">
                 <div style="font-size: 11px; color: #71717a; margin-top: 4px;">
                     ${t('customModel.idImmutable')}
-                    <a href="https://poe.com/${model.id}" target="_blank" rel="noopener noreferrer" style="margin-left: 8px; color: #818cf8; text-decoration: none;">${t('customModel.modelCard')}</a>
+                    <a href="${model.provider === 'openrouter' ? 'https://openrouter.ai/' + model.id : model.provider === 'google' ? 'https://ai.google.dev/gemini-api/docs/models' : 'https://poe.com/' + model.id}" target="_blank" rel="noopener noreferrer" style="margin-left: 8px; color: #818cf8; text-decoration: none;">${t('customModel.modelCard')}</a>
                 </div>
             </div>
 
@@ -3788,7 +3793,7 @@ function editCustomModelStandalone(modelId, category) {
                 <input type="text" value="${model.id}" disabled style="width: 100%; padding: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(129,140,248,0.3); border-radius: 4px; color: #a1a1aa; cursor: not-allowed;">
                 <div style="font-size: 11px; color: #71717a; margin-top: 4px;">
                     ${t('customModel.idImmutable')}
-                    <a href="https://poe.com/${model.id}" target="_blank" rel="noopener noreferrer" style="margin-left: 8px; color: #818cf8; text-decoration: none;">${t('customModel.modelCard')}</a>
+                    <a href="${model.provider === 'openrouter' ? 'https://openrouter.ai/' + model.id : model.provider === 'google' ? 'https://ai.google.dev/gemini-api/docs/models' : 'https://poe.com/' + model.id}" target="_blank" rel="noopener noreferrer" style="margin-left: 8px; color: #818cf8; text-decoration: none;">${t('customModel.modelCard')}</a>
                 </div>
             </div>
 

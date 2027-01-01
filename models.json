@@ -1,6 +1,6 @@
 {
-    "version": "1.0.0",
-    "description": "MultiModel Composer v1.0.0 - Curated Poe API Model Catalog (incl. DeepSeek-V4-Pro-E, GLM-5.3-Flash-EL, MiniMax-M3.1-Flash-E, Muse-Spark-Open, Phi-4-DI, Z-Image-Lightning, Flux-2-Klein-4B-Base).",
+    "version": "1.0.1",
+    "description": "MultiModel Composer v1.0.1 - Curated Poe API Model Catalog (incl. DeepSeek-V4-Pro-E, GLM-5.3-Flash-EL, MiniMax-M3.1-Flash-E, Muse-Spark-Open, Phi-4-DI, Z-Image-Lightning, Flux-2-Klein-4B-Base).",
     "models": {
         "recherche": [
             {

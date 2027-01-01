@@ -1,6 +1,6 @@
 {
-    "version": "1.0.0",
-    "description": "MultiModel Composer v1.0.0 - Strictly Free-Tier Provider Models (OpenRouter :free & Google AI Studio Free Tier). Neither provider offers free-tier image generation via API.",
+    "version": "1.0.1",
+    "description": "MultiModel Composer v1.0.1 - Strictly Free-Tier Provider Models (OpenRouter :free & Google AI Studio Free Tier). Neither provider offers free-tier image generation via API.",
     "rate_limits": {
         "google": "Free Tier ($0, no credit card): Gemini 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite & Gemma 4 (31B / 26B). Gemini 4 & Image/Video models are paid-only.",
         "openrouter": "Free Tier ($0, :free variants): 20 RPM / 50 RPD (1,000 RPD with $10 credit). Image generation models are paid-only."
