@@ -35,8 +35,8 @@
 Basierend auf nativen ES6-Modulen ohne Build-Schritt – jeder statische Webserver genügt:
 
 ```bash
-git clone https://github.com/<dein-user>/multimodel-composer.git
-cd multimodel-composer
+git clone https://github.com/<dein-user>/multimodelcomposer.git
+cd multimodelcomposer
 python3 -m http.server 8080
 ```
 
