@@ -96,6 +96,11 @@ function createSidebar() {
             <!-- Conversations will be moved here -->
             <div class="sidebar-section" id="conversationsSection"></div>
 
+            <!-- Provider Status Card (v1.1.0) -->
+            <div class="sidebar-section" id="sidebarProviderStatusSection" style="display: none;">
+                <div id="sidebarProviderStatusCard" style="padding: 10px 12px; background: rgba(0,180,216,0.08); border: 1px solid rgba(0,180,216,0.22); border-radius: 10px; font-size: 11.5px; line-height: 1.6; color: #cbd5e1;"></div>
+            </div>
+
             <!-- Quick Actions -->
             <div class="sidebar-section">
                 <button class="sidebar-action-btn" onclick="toggleModernSidebar(); window.showSettings()">
@@ -134,6 +139,7 @@ function createSidebar() {
     container.parentNode.insertBefore(overlay, container);
 
     console.log('[MODERN-UI] Sidebar created');
+    setTimeout(() => updateSidebarProviderStatus(false), 300);
 }
 
 function restructureLayout() {
@@ -617,4 +623,74 @@ document.addEventListener('languageChanged', () => {
     });
     const sheetBtn = document.getElementById('providerSheetBtn');
     if (sheetBtn) sheetBtn.title = t('sheet.title');
+    updateSidebarProviderStatus(false);
 });
+
+
+// ============================================================
+// SIDEBAR PROVIDER STATUS (v1.1.0)
+// ============================================================
+
+export async function updateSidebarProviderStatus(force = false) {
+    const section = document.getElementById('sidebarProviderStatusSection');
+    const card = document.getElementById('sidebarProviderStatusCard');
+    if (!section || !card || !window.config) return;
+
+    const cfg = window.config;
+    const tr = window.t || ((k) => k);
+    const hasPoe = Boolean(cfg.poe_api_key);
+    const hasOR = Boolean(cfg.openrouter_api_key);
+    const hasGoogle = Boolean(cfg.google_api_key);
+
+    if (!hasPoe && !hasOR && !hasGoogle) {
+        section.style.display = 'none';
+        return;
+    }
+
+    section.style.display = 'block';
+    const rows = [];
+
+    if (hasPoe) {
+        let poeText = tr('status.active');
+        if (window._poeBalanceCache && typeof window._poeBalanceCache.value === 'number' && !force) {
+            poeText = `${window._poeBalanceCache.value} P`;
+        } else if (typeof window.getPoeBalance === 'function') {
+            const b = await window.getPoeBalance();
+            if (b !== null) {
+                window._poeBalanceCache = { value: b, ts: Date.now() };
+                poeText = `${b} P`;
+            }
+        }
+        rows.push(`<div style="display:flex; justify-content:space-between; align-items:center;"><span>🟣 Poe</span><span style="color:#48CAE4; font-weight:600;">${poeText}</span></div>`);
+    }
+
+    if (hasOR) {
+        let orText = tr('status.active');
+        if (typeof window.getOpenRouterLimits === 'function') {
+            const lim = await window.getOpenRouterLimits(force);
+            if (lim) {
+                if (typeof lim.remainingCredits === 'number' && lim.remainingCredits > 0) {
+                    orText = `${tr('status.paid').split(' ')[0]} · $${lim.remainingCredits.toFixed(2)}`;
+                } else if (lim.isFreeTier) {
+                    orText = tr('status.freeTier');
+                } else {
+                    orText = tr('status.paid');
+                }
+            }
+        }
+        rows.push(`<div style="display:flex; justify-content:space-between; align-items:center;"><span>🔵 OpenRouter</span><span style="color:#38bdf8; font-weight:600;">${orText}</span></div>`);
+    }
+
+    if (hasGoogle) {
+        rows.push(`<div style="display:flex; justify-content:space-between; align-items:center;"><span>🔴 Google AI</span><a href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer" style="color:#fca5a5; text-decoration:none; font-weight:600;">${tr('status.quotasLink')}</a></div>`);
+    }
+
+    card.innerHTML = `
+        <div style="font-size: 10.5px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">
+            ${tr('status.title')}
+        </div>
+        ${rows.join('')}
+    `;
+}
+
+window.updateSidebarProviderStatus = updateSidebarProviderStatus;

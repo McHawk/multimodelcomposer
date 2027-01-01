@@ -42,72 +42,152 @@ export async function getPoeBalance() {
     }
 }
 
-export async function updateBalance() {
-    if (!window.config.poe_api_key) {
-        document.getElementById('balanceDisplay').textContent = '---P';
-        document.getElementById('tokenDisplay').textContent = '0 T';
-        return null;
+const BALANCE_CACHE_TTL_MS = 60000;
+
+function resolveActiveHeaderProvider() {
+    const cfg = window.config || {};
+    const findModel = typeof window.findModelById === 'function' ? window.findModelById : null;
+
+    if (cfg.multi_model_enabled && Array.isArray(cfg.selected_models) && cfg.selected_models.length > 0 && findModel) {
+        const providers = new Set(cfg.selected_models.map(id => (findModel(id)?.provider || 'poe')));
+        if (providers.has('poe') && cfg.poe_api_key) return 'poe';
+        if (providers.has('openrouter') && cfg.openrouter_api_key) return 'openrouter';
+        if (providers.has('google') && cfg.google_api_key) return 'google';
     }
 
-    const balance = await getPoeBalance();
-    if (balance !== null) {
-        document.getElementById('balanceDisplay').textContent = balance + 'P';
-    } else {
-        document.getElementById('balanceDisplay').textContent = 'Fehler';
+    if (cfg.selected_model && findModel) {
+        const m = findModel(cfg.selected_model);
+        if (m) return m.provider || 'poe';
     }
-    return balance;
+
+    if (cfg.poe_api_key) return 'poe';
+    if (cfg.openrouter_api_key) return 'openrouter';
+    if (cfg.google_api_key) return 'google';
+    return null;
+}
+
+export async function updateBalance(force = false) {
+    const cfg = window.config || {};
+    const balanceEl = document.getElementById('balanceDisplay');
+
+    // v1.1.0: Keep header clean (only centered context token counter); all provider balances live in the Sidebar Provider Status card
+    if (balanceEl) {
+        balanceEl.textContent = '';
+        balanceEl.style.display = 'none';
+        balanceEl.title = '';
+    }
+
+    let poeBalance = null;
+    if (cfg.poe_api_key) {
+        const now = Date.now();
+        if (!force && window._poeBalanceCache && (now - window._poeBalanceCache.ts < BALANCE_CACHE_TTL_MS)) {
+            poeBalance = window._poeBalanceCache.value;
+        } else {
+            poeBalance = await getPoeBalance();
+            if (poeBalance !== null) {
+                window._poeBalanceCache = { value: poeBalance, ts: now };
+            }
+        }
+    }
+
+    if (cfg.openrouter_api_key && force) {
+        await getOpenRouterLimits(true);
+    }
+
+    if (typeof window.updateSidebarProviderStatus === 'function') {
+        window.updateSidebarProviderStatus(false);
+    }
+    if (typeof window.updateTokenDisplay === 'function') {
+        window.updateTokenDisplay();
+    }
+
+    return poeBalance;
 }
 
 // ============================================================
-// PROVIDER RATE LIMITS
+// PROVIDER RATE LIMITS & ACCOUNT STATUS (v1.1.0)
 // ============================================================
 
-// OpenRouter: Check remaining credits and rate limits
-export async function getOpenRouterLimits() {
-    if (!window.config.openrouter_api_key) {
+// OpenRouter: Fetch /api/v1/key (Free vs Paid, usage_daily, limit_remaining) + /api/v1/credits (total balance)
+export async function getOpenRouterLimits(force = false) {
+    const apiKey = window.config?.openrouter_api_key;
+    if (!apiKey) {
         return null;
     }
 
+    const now = Date.now();
+    if (!force && window._openRouterStatusCache && (now - window._openRouterStatusCache.ts < BALANCE_CACHE_TTL_MS)) {
+        return window._openRouterStatusCache.data;
+    }
+
     try {
+        const headers = { 'Authorization': `Bearer ${apiKey}` };
         if (window.debugLogger) {
-            window.debugLogger.api('OpenRouter limits request', {
+            window.debugLogger.api('OpenRouter status request', {
                 url: 'https://openrouter.ai/api/v1/key',
-                apiKeyPrefix: window.config.openrouter_api_key.substring(0, 10) + '...'
+                apiKeyPrefix: apiKey.substring(0, 10) + '...'
             });
         }
 
-        const response = await fetch('https://openrouter.ai/api/v1/key', {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${window.config.openrouter_api_key}`
-            }
-        });
+        const [keyRes, creditsRes] = await Promise.all([
+            fetch('https://openrouter.ai/api/v1/key', { method: 'GET', headers }),
+            fetch('https://openrouter.ai/api/v1/credits', { method: 'GET', headers }).catch(() => null)
+        ]);
 
-        if (window.debugLogger) {
-            window.debugLogger.response('OpenRouter limits response', {
-                status: response.status,
-                statusText: response.statusText,
-                ok: response.ok
-            });
-        }
-
-        if (!response.ok) {
-            const errorText = await response.text();
+        if (!keyRes.ok) {
+            const errorText = await keyRes.text();
             if (window.debugLogger) {
-                window.debugLogger.error('OpenRouter limits error response', {
-                    status: response.status,
-                    errorText
-                });
+                window.debugLogger.error('OpenRouter /key error response', { status: keyRes.status, errorText });
             }
-            throw new Error(`OpenRouter API Error: ${response.status}`);
+            throw new Error(`OpenRouter API Error: ${keyRes.status}`);
         }
 
-        const data = await response.json();
-        return {
-            credits: data.credit_balance || 0,
-            rateLimit: data.rate_limit || {},
-            label: data.label || 'Unknown'
+        const keyJson = await keyRes.json();
+        const keyData = keyJson.data || keyJson || {};
+
+        let totalCredits = null;
+        let totalUsage = null;
+        if (creditsRes && creditsRes.ok) {
+            try {
+                const creditsJson = await creditsRes.json();
+                const cData = creditsJson.data || creditsJson || {};
+                if (typeof cData.total_credits === 'number') totalCredits = cData.total_credits;
+                if (typeof cData.total_usage === 'number') totalUsage = cData.total_usage;
+            } catch (e) {
+                // Ignore credits parse error
+            }
+        }
+
+        let remainingCredits = null;
+        if (totalCredits !== null && totalUsage !== null) {
+            remainingCredits = Math.max(0, totalCredits - totalUsage);
+        } else if (typeof keyData.limit_remaining === 'number') {
+            remainingCredits = Math.max(0, keyData.limit_remaining);
+        } else if (typeof keyData.credit_balance === 'number') {
+            remainingCredits = Math.max(0, keyData.credit_balance);
+        }
+
+        const isFreeTier = typeof keyData.is_free_tier === 'boolean'
+            ? keyData.is_free_tier
+            : (remainingCredits === null || remainingCredits <= 0);
+
+        const result = {
+            isFreeTier,
+            remainingCredits,
+            credits: remainingCredits ?? 0,
+            totalCredits,
+            totalUsage,
+            usage: typeof keyData.usage === 'number' ? keyData.usage : null,
+            usageDaily: typeof keyData.usage_daily === 'number' ? keyData.usage_daily : null,
+            limit: typeof keyData.limit === 'number' ? keyData.limit : null,
+            limitRemaining: typeof keyData.limit_remaining === 'number' ? keyData.limit_remaining : null,
+            dailyFreeCap: isFreeTier ? 50 : 1000,
+            rateLimit: keyData.rate_limit || {},
+            label: keyData.label || 'OpenRouter Key'
         };
+
+        window._openRouterStatusCache = { data: result, ts: now };
+        return result;
     } catch (error) {
         console.error('Failed to get OpenRouter limits:', error);
         if (window.debugLogger) {

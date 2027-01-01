@@ -1,4 +1,4 @@
-# MultiModel Composer Web (v1.0.1)
+# MultiModel Composer Web (v1.1.0)
 
 > 🌐 **Language:** English | [🇩🇪 Deutsche Version](./README.de.md)  
 > 📖 **Full Guide & Architecture:** [MANUAL.md](./MANUAL.md) | [🇩🇪 Handbuch](./MANUAL.de.md)

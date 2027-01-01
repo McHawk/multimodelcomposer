@@ -37,7 +37,7 @@
 // v6.0.0: Legacy-Free - removed 23 duplicate functions (now only in modules: chat.js, api.js, ui.js, modelManagement.js)
 // v6.0.1: Renamed legacy.js → app.js (better reflects its purpose as main application module)
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const POE_API_URL = 'https://api.poe.com';
 const MAX_CONTEXT_CHARS = 100000; // ~25,000 tokens default (KV-cache friendly)
 const ROLLING_KEEP_RECENT_MESSAGES = 4; // Keep last 2 user/bot turns verbatim during rolling summarization
@@ -90,6 +90,7 @@ function switchConversation(convId) {
     saveConfig();
     renderCurrentConversation();
     updateConversationList();
+    updateTokenDisplay();
 }
 
 function deleteConversation(convId) {
@@ -120,6 +121,41 @@ function renameConversation(convId, newTitle) {
     updateConversationList();
 }
 
+function formatCompactTokens(num) {
+    if (num >= 1000) {
+        const k = num / 1000;
+        return (k >= 10 ? k.toFixed(0) : k.toFixed(1).replace(/\.0$/, '')) + 'k';
+    }
+    return String(num);
+}
+
+function updateTokenDisplay() {
+    const tokenEl = document.getElementById('tokenDisplay');
+    if (!tokenEl || !config) return;
+
+    const history = Array.isArray(config.chat_history) ? config.chat_history : [];
+    const totalChars = history.reduce((sum, msg) => {
+        if (!msg || msg.content == null) return sum;
+        return sum + (typeof msg.content === 'string' ? msg.content.length : JSON.stringify(msg.content).length);
+    }, 0);
+
+    const estTokens = Math.round(totalChars / 4);
+    const targetIds = config.multi_model_enabled ? config.selected_models : [config.selected_model];
+    const maxChars = getEffectiveMaxContextChars(targetIds);
+    const maxTokens = Math.max(1000, Math.round(maxChars / 4));
+    const ratio = estTokens / maxTokens;
+
+    tokenEl.textContent = `${estTokens > 0 ? '~' : ''}${formatCompactTokens(estTokens)} / ${formatCompactTokens(maxTokens)} T`;
+    tokenEl.classList.toggle('token-warn', ratio >= 0.75 && ratio < 0.9);
+    tokenEl.classList.toggle('token-high', ratio >= 0.9);
+
+    const tr = typeof window.t === 'function' ? window.t : null;
+    tokenEl.title = tr
+        ? tr('header.contextTooltip', { used: estTokens.toLocaleString(), max: maxTokens.toLocaleString() })
+        : `Context: ~${estTokens.toLocaleString()} / ${maxTokens.toLocaleString()} tokens`;
+}
+window.updateTokenDisplay = updateTokenDisplay;
+
 function syncCurrentConversation() {
     const conv = getCurrentConversation();
     if (conv) {
@@ -127,6 +163,7 @@ function syncCurrentConversation() {
         conv.timestamp = Date.now();
         saveConfig();
     }
+    updateTokenDisplay();
 }
 
 // Tier badges
@@ -679,41 +716,55 @@ function findModelById(modelId) {
     return null;
 }
 
+function getConfiguredProviders() {
+    const cfg = config || window.config || {};
+    const active = [];
+    if (cfg.poe_api_key) active.push('poe');
+    if (cfg.openrouter_api_key) active.push('openrouter');
+    if (cfg.google_api_key) active.push('google');
+    return active;
+}
+window.getConfiguredProviders = getConfiguredProviders;
+window.findModelById = findModelById;
+
 function getAllModelsForCategory(category) {
     // v4.58: Include custom models in the list!
     // v6.6.6: Include provider models based on selected provider/filter
+    // v1.1.0: Automatically hide providers without an API key when >=1 key is configured (unless show_all_providers is enabled)
     const hardcodedModels = getActiveModelsCatalog()[category] || [];
     const customModels = (config.custom_models && config.custom_models[category]) || [];
 
-    // Get provider filter from UI
     const providerFilterEl = document.getElementById('providerFilter');
     const providerFilter = providerFilterEl ? providerFilterEl.value : 'all';
 
-    // Add provider-specific models if available
+    const configuredProviders = getConfiguredProviders();
+    const filterByConfiguredKeys = configuredProviders.length > 0 && !config.show_all_providers;
+
     let providerModels = [];
     if (window.getAllProviderModels && (providerFilter !== 'poe' && providerFilter !== 'all')) {
-        // Filter by specific provider
         const allProviderModels = window.getAllProviderModels();
         providerModels = allProviderModels.filter(m =>
             m.provider === providerFilter && m.category === category
         );
     } else if (window.getAllProviderModels && providerFilter === 'all') {
-        // Include all provider models
         const allProviderModels = window.getAllProviderModels();
         providerModels = allProviderModels.filter(m => m.category === category);
     }
 
-    // Filter custom models by providerFilter (legacy custom models default to 'poe')
     const filteredCustomModels = providerFilter === 'all'
         ? customModels
         : customModels.filter(m => (m.provider || 'poe') === providerFilter);
 
-    // Merge all lists (only include Poe catalog models if filter is 'poe' or 'all')
     let allModels = [];
     if (providerFilter === 'poe' || providerFilter === 'all') {
         allModels = [...hardcodedModels];
     }
     allModels = [...allModels, ...filteredCustomModels, ...providerModels];
+
+    // Automatic key-based provider filtering when viewing "All"
+    if (filterByConfiguredKeys && providerFilter === 'all') {
+        allModels = allModels.filter(m => configuredProviders.includes(m.provider || 'poe'));
+    }
 
     if (config.size_filter === 'alle') return allModels;
 
@@ -926,6 +977,7 @@ function toggleMultiMode() {
     }
 
     saveConfig();
+    if (typeof window.updateBalance === 'function') window.updateBalance();
 }
 
 function updateToggleButtons() {
@@ -1067,11 +1119,13 @@ function updateModelList() {
 
     // All provider models have explicit tiers and are rendered cleanly in Tier S/A/B/C above
 
-    // Auto-select first model if none selected
-    if (!config.selected_model && firstModel) {
+    // Auto-select first available model if none selected OR if current model belongs to an unconfigured/hidden provider
+    const selectedStillVisible = config.selected_model && models.some(m => m.id === config.selected_model && !(config.unavailable_models && config.unavailable_models[m.id]));
+    if ((!config.selected_model || !selectedStillVisible) && firstModel) {
         config.selected_model = firstModel.id;
         modelSelect.value = firstModel.id;
         saveConfig();
+        if (typeof window.updateBalance === 'function') window.updateBalance();
     }
 
     // Build checkbox list for multi-mode
@@ -1167,6 +1221,7 @@ function onModelSelectChange(selectElement) {
     }
     updateToggleButtons();  // Update button states based on model type
     saveConfig();
+    if (typeof window.updateBalance === 'function') window.updateBalance();
 }
 
 function selectSizeFilter() {
@@ -1294,6 +1349,29 @@ function populateModelPicker() {
 
     // Build model list
     body.innerHTML = '';
+
+    // v1.1.0: Compact toggle to browse unconfigured providers when key-filtering is active
+    const configuredProviders = getConfiguredProviders();
+    if (configuredProviders.length > 0) {
+        const filterRow = document.createElement('div');
+        filterRow.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; margin-bottom: 8px; background: rgba(0,180,216,0.08); border: 1px solid rgba(0,180,216,0.2); border-radius: 8px; font-size: 11px; color: #cbd5e1;';
+        const cbId = 'pickerShowAllProviders';
+        filterRow.innerHTML = `
+            <label for="${cbId}" style="display: flex; align-items: center; gap: 6px; cursor: pointer; width: 100%;">
+                <input type="checkbox" id="${cbId}" ${config.show_all_providers ? 'checked' : ''} style="cursor: pointer;">
+                <span>👁 ${typeof t === 'function' ? t('picker.showAllProviders') : 'Show all providers'}</span>
+            </label>
+        `;
+        const cb = filterRow.querySelector('input');
+        cb.onchange = () => {
+            config.show_all_providers = cb.checked;
+            saveConfig();
+            updateModelList();
+            populateModelPicker();
+        };
+        body.appendChild(filterRow);
+    }
+
     const tiers = ['S', 'A', 'B', 'C'];
 
     // Render Poe models by tier
@@ -1382,6 +1460,7 @@ function populateModelPicker() {
                         updateModelPill();
                         closeModelPicker();
                         if (window.syncSidebarModelList) window.syncSidebarModelList();
+                        if (typeof window.updateBalance === 'function') window.updateBalance();
                     };
                 }
             }
@@ -1748,6 +1827,7 @@ function clearChat() {
     }
 
     saveConfig();
+    updateTokenDisplay();
 }
 
 function showLoading(show) {
@@ -2480,6 +2560,7 @@ async function compressContext() {
 
             addMessage('system', t('chat.rollingDone', { name: summarizer.name, before: Math.round(charsBefore / 4), after: Math.round(charsAfter / 4), kept: recentMessages.length }));
             saveConfig();
+            updateTokenDisplay();
             return;
         } catch (error) {
             console.warn(`Summarizer ${summarizer.name} failed:`, error.message);
@@ -4230,6 +4311,7 @@ function initializeLegacyModule() {
     renderCurrentConversation();
     updateToggleButtons();
     updateModelList();
+    updateTokenDisplay();
     updateBalance();
 
     // v6.6.0: Initialize toolbar + model pill

@@ -8,7 +8,7 @@ import { loadProviderModels } from './models-providers.js';
 import { showModelDiscovery, performModelDiscovery, addModelToList } from './modelManagement.js';
 import { t, getCurrentLanguage, setLanguage, updateUILanguage } from './i18n.js';
 import { renderMarkdown, copyCode, downloadCode } from './chat.js';
-import { callPoeAPI, getPoeBalance, updateBalance, performExternalWebSearch, performDuckDuckGoSearch, analyzeURL } from './api.js';
+import { callPoeAPI, getPoeBalance, updateBalance, getOpenRouterLimits, performExternalWebSearch, performDuckDuckGoSearch, analyzeURL } from './api.js';
 import { sendQueryToProvider, sendQueryToProviderStream } from './providers.js';
 import { closeModal, showNotification, closeNotification, showConfirm, showSettings, saveSettings, showLegend, toggleHeader, applyFontSize, updateConversationList, renderCurrentConversation, onConversationChange, createNewConversationUI, renameConversationUI, deleteConversationUI } from './ui.js';
 import { initModernUI, cleanupModernUI } from './modern-ui.js';
@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.callPoeAPI = callPoeAPI;
     window.getPoeBalance = getPoeBalance;
     window.updateBalance = updateBalance;
+    window.getOpenRouterLimits = getOpenRouterLimits;
     window.performExternalWebSearch = performExternalWebSearch;
     window.performDuckDuckGoSearch = performDuckDuckGoSearch;
     window.analyzeURL = analyzeURL;

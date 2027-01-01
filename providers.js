@@ -9,6 +9,59 @@ import debugLogger from './debug.js';
 // Routes API calls to the correct provider based on config
 // ============================================================
 
+
+// ============================================================
+// SMART 429 RATE-LIMIT HINT PARSER (v1.1.0)
+// ============================================================
+
+function parseRetrySeconds(response, errorText) {
+    try {
+        const retryAfter = response?.headers?.get?.('retry-after');
+        if (retryAfter) {
+            const asNum = Number(retryAfter);
+            if (!Number.isNaN(asNum) && asNum > 0) return Math.ceil(asNum);
+            const asDate = Date.parse(retryAfter);
+            if (!Number.isNaN(asDate)) {
+                const diff = Math.ceil((asDate - Date.now()) / 1000);
+                if (diff > 0) return diff;
+            }
+        }
+        const resetHeader = response?.headers?.get?.('x-ratelimit-reset');
+        if (resetHeader) {
+            const resetVal = Number(resetHeader);
+            if (!Number.isNaN(resetVal) && resetVal > 0) {
+                const resetMs = resetVal > 1e12 ? resetVal : resetVal * 1000;
+                const diff = Math.ceil((resetMs - Date.now()) / 1000);
+                if (diff > 0 && diff < 86400) return diff;
+            }
+        }
+        if (errorText) {
+            // Google AI Studio: "Please retry in 42.3s" or "retryDelay": "42s"
+            const m1 = errorText.match(/retry in\s+(\d+(?:\.\d+)?)\s*s/i);
+            if (m1) return Math.ceil(parseFloat(m1[1]));
+            const m2 = errorText.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/i);
+            if (m2) return Math.ceil(parseFloat(m2[1]));
+        }
+    } catch (e) {}
+    return null;
+}
+
+function buildRateLimitHint(response, errorText) {
+    if (!response || response.status !== 429) return '';
+    const tr = typeof window !== 'undefined' && typeof window.t === 'function' ? window.t : null;
+    const secs = parseRetrySeconds(response, errorText);
+    if (secs !== null) {
+        const msg = tr
+            ? tr('rateLimit.retryIn', { seconds: secs })
+            : `⏳ Rate limit reached – please retry in ~${secs}s or choose another model.`;
+        return `\n${msg}`;
+    }
+    const msg = tr
+        ? tr('rateLimit.generic')
+        : '⏳ Rate limit reached – please try again later or switch models.';
+    return `\n${msg}`;
+}
+
 export async function sendQueryToProvider(modelId, messages, config, model) {
     // v6.11.3 FIX: ONLY use model.provider if explicitly set (Provider models: Google, GitHub, OpenRouter)
     // Poe models don't have a provider property → always use 'poe'
@@ -121,7 +174,7 @@ async function sendQueryToPoe(modelId, messages, config, model) {
 
     if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Poe API Error: ${response.status} - ${errorText}`);
+        throw new Error(`Poe API Error: ${response.status} - ${errorText}${buildRateLimitHint(response, errorText)}`);
     }
 
     const data = await response.json();
@@ -237,9 +290,7 @@ async function sendQueryToOpenRouter(modelId, messages, config, model) {
             // Keep original error text
         }
 
-        const rateHint = response.status === 429
-            ? ' (Rate-Limit / Free-Provider temporär überlastet – bitte später erneut versuchen oder anderes Modell wählen)'
-            : '';
+        const rateHint = buildRateLimitHint(response, errorText);
         throw new Error(`OpenRouter API Error ${response.status}: ${errorDetail}${rateHint}`);
     }
 
@@ -304,7 +355,12 @@ async function sendQueryToGoogle(modelId, messages, config, model) {
 
     if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Google API Error: ${response.status} - ${errorText}`);
+        let detail = errorText;
+        try {
+            const parsed = JSON.parse(errorText);
+            if (parsed?.error?.message) detail = parsed.error.message;
+        } catch (e) {}
+        throw new Error(`Google API Error ${response.status}: ${detail}${buildRateLimitHint(response, errorText)}`);
     }
 
     const data = await response.json();
@@ -558,7 +614,7 @@ async function sendQueryToPoeStream(modelId, messages, config, model, onChunk) {
 
     if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Poe API Error: ${response.status} - ${errorText}`);
+        throw new Error(`Poe API Error: ${response.status} - ${errorText}${buildRateLimitHint(response, errorText)}`);
     }
 
     return await readOpenAISSEStream(response, modelId, config, onChunk);
@@ -611,9 +667,7 @@ async function sendQueryToOpenRouterStream(modelId, messages, config, model, onC
                 errorDetail = errorJson.error.message || errorJson.error;
             }
         } catch (e) {}
-        const rateHint = response.status === 429
-            ? ' (Rate-Limit / Free-Provider temporär überlastet – bitte später erneut versuchen oder anderes Modell wählen)'
-            : '';
+        const rateHint = buildRateLimitHint(response, errorText);
         throw new Error(`OpenRouter API Error ${response.status}: ${errorDetail}${rateHint}`);
     }
 
@@ -663,7 +717,12 @@ async function sendQueryToGoogleStream(modelId, messages, config, model, onChunk
 
     if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Google API Error: ${response.status} - ${errorText}`);
+        let detail = errorText;
+        try {
+            const parsed = JSON.parse(errorText);
+            if (parsed?.error?.message) detail = parsed.error.message;
+        } catch (e) {}
+        throw new Error(`Google API Error ${response.status}: ${detail}${buildRateLimitHint(response, errorText)}`);
     }
 
     const reader = response.body.getReader();

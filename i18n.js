@@ -30,6 +30,8 @@ const translations = {
         // Header
         'header.subtitle': 'MultiModel Composer · Version',
         'header.tokens': 'T',
+        'header.contextTooltip': 'Context usage: ~{used} of ~{max} tokens (rolling compression triggers at limit)',
+        'header.contextTooltip': 'Kontext-Verbrauch: ~{used} von ~{max} Tokens (Rolling-Komprimierung bei Erreichen)',
         'header.points': 'P',
 
         // Conversation Management
@@ -316,6 +318,19 @@ const translations = {
         'picker.title': 'Modell auswählen',
         'picker.multiMode': 'Multi-Modus',
         'picker.masterLabel': '🎯 Master-Modell (Synthese):',
+        'picker.showAllProviders': 'Alle Anbieter anzeigen (auch ohne API-Key)',
+        'settings.showAllProviders': '👁 Alle Anbieter in Modellliste anzeigen',
+        'settings.showAllProvidersHelp': 'Wenn deaktiviert, werden automatisch nur Modelle angezeigt, für deren Anbieter ein API-Key hinterlegt ist.',
+        'status.title': '🔌 Provider-Status',
+        'status.freeTier': 'Free Tier (50/Tag)',
+        'status.paid': 'Paid (1.000/Tag)',
+        'status.active': 'Aktiv',
+        'status.quotasLink': 'Quotas ↗',
+        'status.dailyUsage': 'Heute verbraucht',
+        'status.credits': 'Guthaben',
+        'status.loading': 'Lädt...',
+        'rateLimit.retryIn': '⏳ Rate-Limit erreicht – bitte in ca. {seconds} Sek. erneut versuchen oder ein anderes Modell wählen.',
+        'rateLimit.generic': '⏳ Rate-Limit erreicht – bitte später erneut versuchen oder ein anderes Modell wählen.',
         'pill.selectModel': 'Modell wählen',
         'pill.selectModels': 'Modelle wählen',
         'pill.modelsCount': '{count} Modelle',
@@ -649,6 +664,19 @@ const translations = {
         'picker.title': 'Select Model',
         'picker.multiMode': 'Multi-Mode',
         'picker.masterLabel': '🎯 Master Model (Synthesis):',
+        'picker.showAllProviders': 'Show all providers (even without API key)',
+        'settings.showAllProviders': '👁 Show all providers in model list',
+        'settings.showAllProvidersHelp': 'When disabled, only models from providers with a configured API key are shown automatically.',
+        'status.title': '🔌 Provider Status',
+        'status.freeTier': 'Free Tier (50/day)',
+        'status.paid': 'Paid (1,000/day)',
+        'status.active': 'Active',
+        'status.quotasLink': 'Quotas ↗',
+        'status.dailyUsage': 'Used today',
+        'status.credits': 'Credits',
+        'status.loading': 'Loading...',
+        'rateLimit.retryIn': '⏳ Rate limit reached – please retry in ~{seconds}s or choose another model.',
+        'rateLimit.generic': '⏳ Rate limit reached – please try again later or switch models.',
         'pill.selectModel': 'Select model',
         'pill.selectModels': 'Select models',
         'pill.modelsCount': '{count} models',
@@ -890,6 +918,9 @@ export function updateUILanguage() {
 
     if (typeof window.updateModelPill === 'function') {
         window.updateModelPill();
+    }
+    if (typeof window.updateTokenDisplay === 'function') {
+        window.updateTokenDisplay();
     }
 
     // Trigger custom event for other modules (modern-ui.js, showcase-legal-demo.js, app.js)

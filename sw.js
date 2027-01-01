@@ -1,8 +1,8 @@
-// MultiModel Composer Web v1.0.1 - Minimal Network-First Service Worker
+// MultiModel Composer Web v1.1.0 - Minimal Network-First Service Worker
 // Enables native PWA installation (Chrome, Edge, Android, iOS) without blocking updates
 // or interfering with external AI API SSE streams.
 
-const CACHE_VERSION = '1.0.1';
+const CACHE_VERSION = '1.1.0';
 const CACHE_NAME = `multimodel-composer-v${CACHE_VERSION}`;
 
 self.addEventListener('install', (event) => {

@@ -513,6 +513,9 @@ body[data-theme="modern"] .balance-row {
     margin-top: 0;
     flex: 1;
     min-width: 0;
+    position: relative;
+    justify-content: flex-end;
+    align-items: center;
 }
 
 /* Language select compact */
@@ -1448,16 +1451,36 @@ body[data-theme="modern"] .header {
 }
 
 body[data-theme="modern"] #tokenDisplay {
-    color: var(--hoh-slate-muted) !important;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: var(--hoh-cyan-bright);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(0, 180, 216, 0.08);
+    border: 1px solid rgba(0, 180, 216, 0.22);
+    pointer-events: auto;
 }
 
-body[data-theme="modern"] .balance,
+body[data-theme="modern"] #tokenDisplay.token-warn {
+    color: #fbbf24 !important;
+    background: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+body[data-theme="modern"] #tokenDisplay.token-high {
+    color: #f87171 !important;
+    background: rgba(248, 113, 113, 0.12);
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
 body[data-theme="modern"] #balanceDisplay {
-    color: var(--hoh-cyan-bright) !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-    font-weight: 700 !important;
-    text-shadow: 0 0 10px rgba(0, 180, 216, 0.25) !important;
+    display: none !important;
 }
 
 body[data-theme="modern"] #languageSelect {

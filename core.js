@@ -40,7 +40,7 @@
 // CONSTANTS
 // ============================================================
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 export const POE_API_URL = 'https://api.poe.com';
 export const NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 export const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
@@ -93,6 +93,7 @@ export const config = {
     image_seed: null,  // Seed für reproduzierbare Ergebnisse (null = random)
     default_summarizer: 'Gemma-4-31B',
     size_filter: 'alle',
+    show_all_providers: false,
     master_model: 'Gemini-3-Flash',
     selected_model: '',
     chat_history: [],  // DEPRECATED - kept for migration only

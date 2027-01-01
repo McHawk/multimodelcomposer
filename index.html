@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="MMC">
     <meta name="theme-color" content="#030712">
-    <link rel="manifest" href="manifest.json?v=1.0.1">
+    <link rel="manifest" href="manifest.json?v=1.1.0">
     <link rel="apple-touch-icon" href="icon-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <!-- Aggressive cache busting for v5.1.9+ -->
@@ -15,8 +15,8 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>MultiModelComposer</title>
-    <link rel="stylesheet" href="styles.css?v=1.0.1">
-    <link rel="stylesheet" href="themes-v2.css?v=1.0.1">
+    <link rel="stylesheet" href="styles.css?v=1.1.0">
+    <link rel="stylesheet" href="themes-v2.css?v=1.1.0">
 </head>
 <body data-theme="modern">
     <div class="container">
@@ -24,8 +24,8 @@
         <div class="header" id="header" onclick="toggleHeader()">
             <div class="subtitle">Lädt Version...</div><!-- Wird via JS gesetzt -->
             <div class="balance-row">
-                <span id="tokenDisplay">0 T</span>
-                <span class="balance" id="balanceDisplay" style="margin-left: 12px;">---P</span>
+                <span id="tokenDisplay">0 / 25k T</span>
+                <span class="balance" id="balanceDisplay" style="margin-left: 12px; display: none;"></span>
                 <select id="languageSelect" onchange="setLanguage(this.value)" onclick="event.stopPropagation()" style="margin-left: auto; padding: 2px 4px; background: rgba(129,140,248,0.2); border: 1px solid rgba(129,140,248,0.4); border-radius: 4px; color: #e4e4e7; font-size: 10px; cursor: pointer; width: auto; min-width: 0; flex-shrink: 0;">
                     <option value="de">🇩🇪 DE</option>
                     <option value="en">🇬🇧 EN</option>
@@ -225,18 +225,18 @@
         });
     </script>
 
-    <script type="module" src="debug.js?v=1.0.1"></script>
-    <script type="module" src="i18n.js?v=1.0.1"></script>
-    <script type="module" src="chat.js?v=1.0.1"></script>
-    <script type="module" src="api.js?v=1.0.1"></script>
-    <script type="module" src="ui.js?v=1.0.1"></script>
-    <script type="module" src="providers.js?v=1.0.1"></script>
-    <script type="module" src="models-providers.js?v=1.0.1"></script>
-    <script type="module" src="modelManagement.js?v=1.0.1"></script>
-    <script type="module" src="modern-ui.js?v=1.0.1"></script>
-    <script type="module" src="showcase-legal-demo.js?v=1.0.1"></script>
-    <script type="module" src="main.js?v=1.0.1"></script>
-    <script src="model-editor-ui.js?v=1.0.1"></script><!-- v6.11.8: Removed auto-download on edit -->
-    <script src="app.js?v=1.0.1"></script>
+    <script type="module" src="debug.js?v=1.1.0"></script>
+    <script type="module" src="i18n.js?v=1.1.0"></script>
+    <script type="module" src="chat.js?v=1.1.0"></script>
+    <script type="module" src="api.js?v=1.1.0"></script>
+    <script type="module" src="ui.js?v=1.1.0"></script>
+    <script type="module" src="providers.js?v=1.1.0"></script>
+    <script type="module" src="models-providers.js?v=1.1.0"></script>
+    <script type="module" src="modelManagement.js?v=1.1.0"></script>
+    <script type="module" src="modern-ui.js?v=1.1.0"></script>
+    <script type="module" src="showcase-legal-demo.js?v=1.1.0"></script>
+    <script type="module" src="main.js?v=1.1.0"></script>
+    <script src="model-editor-ui.js?v=1.1.0"></script><!-- v6.11.8: Removed auto-download on edit -->
+    <script src="app.js?v=1.1.0"></script>
 </body>
 </html>

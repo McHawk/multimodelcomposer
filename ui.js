@@ -170,15 +170,30 @@ export function showSettings() {
                 </div>
             </div>
 
-            <!-- v6.9.1: Rate Limit Query Buttons -->
+            <!-- v1.1.0: Automatic Key-Based Model Filtering -->
+            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(129,140,248,0.2);">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #e4e4e7; cursor: pointer;">
+                    <input type="checkbox" id="showAllProvidersInput" ${config.show_all_providers ? 'checked' : ''} style="cursor: pointer;">
+                    <span>${t('settings.showAllProviders')}</span>
+                </label>
+                <div style="font-size: 10px; color: #71717a; margin-top: 4px; margin-left: 22px;">
+                    ${t('settings.showAllProvidersHelp')}
+                </div>
+            </div>
+
+            <!-- v1.1.0: Provider Status, Credits & Rate Limits -->
             <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(129,140,248,0.2);">
-                <div style="font-size: 11px; color: #71717a; margin-bottom: 8px;">📊 Rate Limits & Usage abfragen:</div>
+                <div style="font-size: 11px; color: #71717a; margin-bottom: 8px;">📊 ${t('status.title')}:</div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <button id="checkOpenRouterLimits" onclick="window.checkOpenRouterLimits()"
                         style="padding: 6px 12px; background: rgba(129,140,248,0.2); border: 1px solid rgba(129,140,248,0.3); border-radius: 4px; color: #e4e4e7; font-size: 11px; cursor: pointer; transition: all 0.2s;"
                         onmouseover="this.style.background='rgba(129,140,248,0.3)'" onmouseout="this.style.background='rgba(129,140,248,0.2)'">
-                        OpenRouter
+                        🔵 OpenRouter Status
                     </button>
+                    <a href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer"
+                        style="padding: 6px 12px; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); border-radius: 4px; color: #fca5a5; font-size: 11px; text-decoration: none; display: inline-flex; align-items: center;">
+                        🔴 Google ${t('status.quotasLink')}
+                    </a>
                 </div>
                 <div id="rateLimitDisplay" style="margin-top: 8px; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; font-size: 11px; color: #a1a1aa; display: none;"></div>
             </div>
@@ -371,9 +386,18 @@ export function saveSettings() {
     config.reasoning_effort = document.getElementById('reasoningEffortInput').value;
     config.debug_mode = document.getElementById('debugModeInput').checked;
 
+    const showAllEl = document.getElementById('showAllProvidersInput');
+    if (showAllEl) config.show_all_providers = showAllEl.checked;
+
+    // Invalidate balance/status caches so updated keys reflect immediately
+    window._openRouterStatusCache = null;
+    window._poeBalanceCache = null;
+
     applyFontSize(config.font_size);
     if (window.saveConfig) window.saveConfig();
-    if (window.updateBalance) window.updateBalance();
+    if (window.updateModelList) window.updateModelList();
+    if (window.updateBalance) window.updateBalance(true);
+    if (window.updateSidebarProviderStatus) window.updateSidebarProviderStatus(true);
     refreshWelcomeMessage();
 
     // v4.65: Show success notification then close modal
@@ -927,23 +951,30 @@ export async function checkOpenRouterLimits() {
 
     try {
         const { getOpenRouterLimits } = await import('./api.js');
-        const limits = await getOpenRouterLimits();
+        const limits = await getOpenRouterLimits(true);
 
         if (!limits) {
-            display.innerHTML = '❌ Fehler beim Abrufen der OpenRouter Limits';
+            display.innerHTML = '❌ Fehler beim Abrufen des OpenRouter-Status';
             return;
         }
 
-        const creditBalance = limits.credits || 0;
-        const rateLimit = limits.rateLimit || {};
-        const label = limits.label || 'Unknown';
+        const tr = window.t || ((k) => k);
+        const tierBadge = limits.isFreeTier
+            ? `<span style="color:#fbbf24; font-weight:600;">${tr('status.freeTier')}</span>`
+            : `<span style="color:#34d399; font-weight:600;">${tr('status.paid')}</span>`;
+        const creditsLine = typeof limits.remainingCredits === 'number'
+            ? `<div>💰 ${tr('status.credits')}: <strong>$${limits.remainingCredits.toFixed(4)}</strong></div>`
+            : '';
+        const dailyLine = typeof limits.usageDaily === 'number'
+            ? `<div>📊 ${tr('status.dailyUsage')}: $${limits.usageDaily.toFixed(4)}</div>`
+            : '';
 
         display.innerHTML = `
-            <div style="line-height: 1.6;">
-                <div style="font-weight: 600; color: #818cf8; margin-bottom: 6px;">OpenRouter Account: ${label}</div>
-                <div>💰 Credits: $${creditBalance.toFixed(4)}</div>
-                ${rateLimit.requests ? `<div>📊 Requests: ${rateLimit.requests}</div>` : ''}
-                ${rateLimit.interval ? `<div>⏱️ Interval: ${rateLimit.interval}</div>` : ''}
+            <div style="line-height: 1.65;">
+                <div style="font-weight: 600; color: #48CAE4; margin-bottom: 4px;">🔵 ${limits.label}</div>
+                <div>🏷️ Tier: ${tierBadge}</div>
+                ${creditsLine}
+                ${dailyLine}
             </div>
         `;
     } catch (error) {
