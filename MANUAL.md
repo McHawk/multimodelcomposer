@@ -6,7 +6,7 @@
 
 ## 📖 1. First Steps: How to Use
 
-1. **Try Without an API Key:** Click **🚀 Live Demo (No API Key)** in the bottom bar to watch a simulated parallel multi-model streaming and master synthesis run right away.
+1. **Try Without an API Key:** Click **🚀 Showcase Demo (No API Key)** in the bottom bar to watch a simulated parallel multi-model streaming and master synthesis run right away.
 2. **Add Your API Key(s):** Open the menu (`☰` top right) → **⚙️ Settings**, select your provider (**Poe API**, **OpenRouter**, or **Google AI Studio**), paste your key, and click **💾 Save**. Keys are stored strictly locally in your browser (`localStorage`).
 3. **Choose Single-Model or Multi-Model Mode:**
    * Click the **Model Pill** (`🤖 Select model`) below the input field to pick a single model, or toggle **🔀 Multi-Mode** to select multiple models at once.

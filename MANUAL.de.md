@@ -6,7 +6,7 @@
 
 ## 📖 1. Erste Schritte: So nutzt du die App
 
-1. **Ohne API-Schlüssel ausprobieren:** Klicke unten in der Fußzeile auf **🚀 Live-Demo (Ohne API-Key)**, um sofort ein simuliertes paralleles Multi-Model-Streaming inkl. Master-Synthese live zu erleben.
+1. **Ohne API-Schlüssel ausprobieren:** Klicke unten in der Fußzeile auf **🚀 Showcase-Demo (Ohne API-Key)**, um sofort ein simuliertes paralleles Multi-Model-Streaming inkl. Master-Synthese live zu erleben.
 2. **API-Schlüssel hinterlegen:** Öffne das Menü (`☰` oben rechts) → **⚙️ Einstellungen**, wähle deinen Anbieter (**Poe API**, **OpenRouter** oder **Google AI Studio**), trage deinen Key ein und klicke auf **💾 Speichern**. Alle Schlüssel bleiben ausschließlich lokal im Browser (`localStorage`).
 3. **Einzel- oder Multi-Modell-Modus wählen:**
    * Klicke unter dem Eingabefeld auf die **Modell-Pille** (`🤖 Modell wählen`), um ein einzelnes Modell zu nutzen, oder aktiviere **🔀 Multi-Modus**, um mehrere Modelle gleichzeitig anzuhaken.

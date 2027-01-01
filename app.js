@@ -1694,7 +1694,7 @@ function clearChat() {
         window.clearChatConfirmed = true;
 
         // Add system message with confirmation buttons
-        const msg = addMessage('system', '⚠️ Möchtest du die Konversation wirklich löschen?');
+        const msg = addMessage('system', t('chat.clearConfirm'));
 
         // Create confirmation buttons container
         const buttonsDiv = document.createElement('div');
@@ -1702,7 +1702,7 @@ function clearChat() {
 
         // Confirm button
         const confirmBtn = document.createElement('button');
-        confirmBtn.textContent = '✓ Ja, löschen';
+        confirmBtn.textContent = t('chat.clearConfirmYes');
         confirmBtn.style.cssText = 'padding: 8px 16px; background: #ef4444; border: none; border-radius: 6px; color: white; font-size: 13px; font-weight: 600; cursor: pointer;';
         confirmBtn.onclick = () => {
             window.clearChatConfirmed = true;
@@ -1711,7 +1711,7 @@ function clearChat() {
 
         // Cancel button
         const cancelBtn = document.createElement('button');
-        cancelBtn.textContent = '✗ Abbrechen';
+        cancelBtn.textContent = t('chat.clearConfirmCancel');
         cancelBtn.style.cssText = 'padding: 8px 16px; background: rgba(129,140,248,0.2); border: 1px solid rgba(129,140,248,0.3); border-radius: 6px; color: #e4e4e7; font-size: 13px; font-weight: 600; cursor: pointer;';
         cancelBtn.onclick = () => {
             window.clearChatConfirmed = false;
@@ -1737,7 +1737,7 @@ function clearChat() {
     window.clearChatConfirmed = false;
 
     const chatArea = document.getElementById('chatArea');
-    chatArea.innerHTML = '<div class="message system"><div class="message-header">⚙ System</div><div class="message-content">Konversation gelöscht. Bereit für neue Anfrage.</div></div>';
+    chatArea.innerHTML = `<div class="message system"><div class="message-header">⚙ System</div><div class="message-content">${t('chat.cleared')}</div></div>`;
     config.chat_history = [];
 
     // Also clear from current conversation

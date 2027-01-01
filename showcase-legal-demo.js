@@ -1,6 +1,6 @@
 // showcase-legal-demo.js
 // Hawks of Havoc Footer Branding, Bilingual Legal Modals (DE & EN via optional legal-config.json),
-// Apache 2.0 License Modal & Interactive Bilingual API-Free Showcase Demo Mode
+// Apache 2.0 License Modal & Bilingual API-Free Showcase Demo Mode
 
 const DEFAULT_BRAND = {
     company: '',
@@ -531,7 +531,7 @@ function injectBrandingBar(legalData) {
     bar.innerHTML = `
         ${brandHtml}
         <button id="hohFooterDemoBtn" class="hoh-demo-btn" onclick="window.runShowcaseDemo()">
-            ${tr('footer.demoBtn', '🚀 Live Demo (No API Key)')}
+            ${tr('footer.demoBtn', '🚀 Showcase Demo (No API Key)')}
         </button>
         ${legalLinksHtml}
     `;
@@ -556,7 +556,7 @@ function bindLanguageUpdates() {
 }
 
 // ============================================================
-// INTERACTIVE LIVE-STREAMING DEMO MODE (DE & EN, NO API KEY)
+// SIMULATED STREAMING SHOWCASE DEMO MODE (DE & EN, NO API KEY)
 // ============================================================
 
 async function streamDemoCard(modelName, fullText, cost, collapsible = true) {

@@ -26,7 +26,7 @@
 * 🔀 **Parallel Multi-Model Live Streaming (SSE)** + automatic **🎯 Master Synthesis**
 * 🎨 **Parallel Multi-Image Comparison** with responsive **Image Gallery & Lightbox**
 * 🧠 **KV-Cache-Friendly Context Management** (Rolling Summarization above ~25K tokens)
-* 🚀 **Interactive Live Demo Mode** (try multi-model streaming without an API key)
+* 🚀 **Showcase Demo Mode** (simulated multi-model run without an API key)
 * 🔍 **Free Multi-Provider Availability Check** & live Poe **Model Discovery**
 * 📱 **Installable PWA** with Modern Cyber-Cyan Dark UI and automatic DE/EN language detection
 
@@ -42,7 +42,7 @@ cd multimodel-composer
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`, click **🚀 Live Demo (No API Key)** to test immediately, or open `☰` → **⚙️ Settings** to add your own API key.
+Open `http://localhost:8080`, click **🚀 Showcase Demo (No API Key)** for an instant demo run, or open `☰` → **⚙️ Settings** to add your own API key.
 
 👉 For the full **First Steps guide**, toolbar explanation, **KV-Cache / Rolling Summarization architecture**, project structure, and self-hosting instructions, see **[MANUAL.md](./MANUAL.md)**.
 

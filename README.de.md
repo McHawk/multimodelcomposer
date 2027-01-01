@@ -26,7 +26,7 @@
 * 🔀 **Paralleles Multi-Model Live-Streaming (SSE)** + automatische **🎯 Master-Synthese**
 * 🎨 **Paralleler Bildmodell-Vergleich** mit **Bild-Galerie & Lightbox-Navigation**
 * 🧠 **KV-Cache-optimiertes Kontext-Management** (Rolling Summarization ab ~25K Tokens)
-* 🚀 **Interaktiver Live-Demo-Modus** (sofort testbar ohne eigenen API-Schlüssel)
+* 🚀 **Showcase-Demo-Modus** (simulierter Multi-Model-Durchlauf ohne eigenen API-Schlüssel)
 * 🔍 **Kostenloser Multi-Provider-Verfügbarkeitscheck** & Live-Poe-**Model-Discovery**
 * 📱 **Installierbare PWA** im Modern Cyber-Cyan Dark UI mit automatischer DE/EN-Spracherkennung
 
@@ -42,7 +42,7 @@ cd multimodel-composer
 python3 -m http.server 8080
 ```
 
-Öffne `http://localhost:8080`, klicke auf **🚀 Live-Demo (Ohne API-Key)** zum sofortigen Ausprobieren oder hinterlege unter `☰` → **⚙️ Einstellungen** deinen eigenen API-Schlüssel.
+Öffne `http://localhost:8080`, klicke auf **🚀 Showcase-Demo (Ohne API-Key)** für einen sofortigen Demo-Durchlauf oder hinterlege unter `☰` → **⚙️ Einstellungen** deinen eigenen API-Schlüssel.
 
 👉 Die komplette **Erste-Schritte-Anleitung**, Erklärung aller Symbole, **KV-Cache- & Rolling-Summarization-Architektur**, Projektstruktur und Hinweise zum Self-Hosting findest du im **[Handbuch (MANUAL.de.md)](./MANUAL.de.md)**.
 

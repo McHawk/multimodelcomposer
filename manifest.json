@@ -1,6 +1,6 @@
 {
-  "name": "MultiModel Composer Web",
-  "short_name": "MM Composer",
+  "name": "MultiModelComposer",
+  "short_name": "MMC",
   "description": "Modular, client-side Multi-Model AI Orchestrator with parallel live streaming and master synthesis.",
   "start_url": "/",
   "display": "standalone",

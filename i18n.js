@@ -41,9 +41,9 @@ const translations = {
 
         // System Messages
         'system.welcome': 'Willkommen beim MultiModel Composer v{version}! Wähle ein Modell und stelle deine Frage.',
-        'system.noApiKeyHint': 'Noch kein API-Key hinterlegt? Richte jetzt deinen eigenen oder kostenlosen Key (OpenRouter / Google AI / Poe) ein oder starte direkt die Live-Demo:',
+        'system.noApiKeyHint': 'Noch kein API-Key hinterlegt? Richte jetzt deinen eigenen oder kostenlosen Key (OpenRouter / Google AI / Poe) ein oder starte direkt die Showcase-Demo:',
         'system.setupApiKeyBtn': '🔑 API-Key einrichten',
-        'system.tryDemoBtn': '🚀 Live-Demo testen',
+        'system.tryDemoBtn': '🚀 Showcase-Demo starten',
         'system.thinking': '💭 Denke nach...',
         'system.generating': '⏳ Antwort wird generiert...',
         'system.searching': '🔍 Suche im Web...',
@@ -90,6 +90,10 @@ const translations = {
         'actions.legend': '📊 Info & Legende',
         'actions.export': '💾 Chat exportieren',
         'actions.clear': '🗑 Chat löschen',
+        'chat.clearConfirm': '⚠️ Möchtest du die Konversation wirklich löschen?',
+        'chat.clearConfirmYes': '✓ Ja, löschen',
+        'chat.clearConfirmCancel': '✗ Abbrechen',
+        'chat.cleared': 'Konversation gelöscht. Bereit für neue Anfrage.',
 
         // Alerts & Notifications
         'alert.selectModel': 'Bitte wähle ein Modell aus!',
@@ -318,7 +322,7 @@ const translations = {
         'sheet.title': 'Provider & Kategorie',
         'sheet.provider': 'Provider:',
         'sheet.all': 'Alle',
-        'footer.demoBtn': '🚀 Live-Demo (Ohne API-Key)',
+        'footer.demoBtn': '🚀 Showcase-Demo (Ohne API-Key)',
         'footer.imprint': 'Impressum',
         'footer.privacy': 'Datenschutz',
         'sidebar.demoBtn': '🚀 Showcase-Demo starten (Ohne Key)',
@@ -370,9 +374,9 @@ const translations = {
 
         // System Messages
         'system.welcome': 'Welcome to MultiModel Composer v{version}! Select a model and ask your question.',
-        'system.noApiKeyHint': 'No API key configured yet? Set up your own or free-tier key (OpenRouter / Google AI / Poe) now, or try the interactive live demo:',
+        'system.noApiKeyHint': 'No API key configured yet? Set up your own or free-tier key (OpenRouter / Google AI / Poe) now, or run the Showcase Demo:',
         'system.setupApiKeyBtn': '🔑 Set up API Key',
-        'system.tryDemoBtn': '🚀 Try Live Demo',
+        'system.tryDemoBtn': '🚀 Run Showcase Demo',
         'system.thinking': '💭 Thinking...',
         'system.generating': '⏳ Generating response...',
         'system.searching': '🔍 Searching the web...',
@@ -419,6 +423,10 @@ const translations = {
         'actions.legend': '📊 Info & Legend',
         'actions.export': '💾 Export chat',
         'actions.clear': '🗑 Clear chat',
+        'chat.clearConfirm': '⚠️ Are you sure you want to clear this conversation?',
+        'chat.clearConfirmYes': '✓ Yes, clear',
+        'chat.clearConfirmCancel': '✗ Cancel',
+        'chat.cleared': 'Conversation cleared. Ready for a new prompt.',
 
         // Alerts & Notifications
         'alert.selectModel': 'Please select a model!',
@@ -647,7 +655,7 @@ const translations = {
         'sheet.title': 'Provider & Category',
         'sheet.provider': 'Provider:',
         'sheet.all': 'All',
-        'footer.demoBtn': '🚀 Live Demo (No API Key)',
+        'footer.demoBtn': '🚀 Showcase Demo (No API Key)',
         'footer.imprint': 'Legal Notice',
         'footer.privacy': 'Privacy Policy',
         'sidebar.demoBtn': '🚀 Start Showcase Demo (No Key)',
